@@ -256,7 +256,7 @@ Defined in the CloudFormation template (`AWS::CloudWatch::Dashboard`), 14-day de
 - Per nickname: active minutes per day, sessions per day, questions per day, success rate, average seconds per question, highest level played and levels completed.
 - Two Logs Insights tables per nickname: **results by level** (answers, success percent, average seconds) and **most-missed problems** (top 10).
 
-The dashboard JSON passes JSON validation and `cfn-lint`. It has not been rendered in AWS yet, so check the `SEARCH(...)/60` arithmetic widget and the pattern variable after the first deploy.
+The dashboard is deployed. Its Logs Insights queries were run against real test data and return correct results. The variable label must stay under 30 characters (a CloudWatch limit).
 
 ### 5.5 Security and operations
 
@@ -292,10 +292,10 @@ The dashboard JSON passes JSON validation and `cfn-lint`. It has not been render
 | Milestone | Scope | Status |
 |-----------|-------|--------|
 | M1 | Level engine for all 17 levels, tests | Done |
-| M2 | CloudFormation, Lambda, dashboard, deploy script, tests | Built and linted. **Not deployed.** |
+| M2 | CloudFormation, Lambda, dashboard, deploy script, tests | Deployed 2026-12-03 and verified end to end with test events. |
 | M3 | App shell: profiles, level map, play screen, number pad, SQLite, speech, sound | Built. Bundles with Metro. Not run on a device. |
 | M4 | Teaching animations, levels 1-9, and celebration | Built. Lesson content is unit tested. Animation timing not seen on a device. |
-| M5 | Sync: outbox, uploader, backoff, session timing | Built and unit tested against real SQLite. Not tested against the deployed API. |
+| M5 | Sync: outbox, uploader, backoff, session timing | Built and unit tested against real SQLite. The API accepts the same event format, but the app has not synced from a device yet. |
 | M6 | Teaching animations, levels 10-17 | Built, same caveat as M4. |
 | M7 | Fire tablet testing and polish | **Not done.** Needs a tablet and an Android toolchain. See `docs/device-test-checklist.md`. |
 

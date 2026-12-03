@@ -283,7 +283,7 @@ Resources:
               "pattern": "__NICKNAME__",
               "inputType": "input",
               "id": "nickname",
-              "label": "Nickname (exactly as on the tablet)",
+              "label": "Nickname",
               "defaultValue": "Bobo",
               "visible": true
             }
@@ -292,7 +292,7 @@ Resources:
             {
               "type": "text", "x": 0, "y": 0, "width": 24, "height": 2,
               "properties": {
-                "markdown": "# Monkey Math\nThe two charts below show every child. Everything else follows the **Nickname** box above. Times are UTC days."
+                "markdown": "# Monkey Math\nThe two charts below show every child. Everything else follows the **Nickname** box above (type it exactly as on the tablet). Times are UTC days."
               }
             },
             {

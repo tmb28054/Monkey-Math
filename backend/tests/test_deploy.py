@@ -162,20 +162,18 @@ def test_main_runs_all_steps(
     clients["sts"].get_caller_identity.return_value = {"Account": "123456789012"}
     clients["s3"].head_bucket.return_value = {}
     cfn = clients["cloudformation"]
-    cfn.describe_stacks.side_effect = [
-        {"Stacks": [{}]},
-        {
-            "Stacks": [
-                {
-                    "Outputs": [
-                        {"OutputKey": "ApiUrl", "OutputValue": "https://api/prod"},
-                        {"OutputKey": "ApiKeyId", "OutputValue": "kid"},
-                        {"OutputKey": "DashboardUrl", "OutputValue": "https://dash"},
-                    ]
-                }
-            ]
-        },
-    ]
+    cfn.describe_stacks.return_value = {
+        "Stacks": [
+            {
+                "StackStatus": "UPDATE_COMPLETE",
+                "Outputs": [
+                    {"OutputKey": "ApiUrl", "OutputValue": "https://api/prod"},
+                    {"OutputKey": "ApiKeyId", "OutputValue": "kid"},
+                    {"OutputKey": "DashboardUrl", "OutputValue": "https://dash"},
+                ],
+            }
+        ]
+    }
     clients["apigateway"].get_api_key.return_value = {"value": "secret-key"}
     monkeypatch.setattr(deploy.boto3, "Session", MagicMock(return_value=session))
     config = tmp_path / "generated.ts"
@@ -190,3 +188,29 @@ def test_main_runs_all_steps(
     assert by_key["CodeKey"].startswith("lambda/")
     clients["s3"].put_object.assert_called_once()
     assert 'API_KEY = "secret-key"' in config.read_text(encoding="utf-8")
+
+
+def test_stack_status() -> None:
+    cfn = MagicMock()
+    cfn.describe_stacks.return_value = {"Stacks": [{"StackStatus": "CREATE_COMPLETE"}]}
+    assert deploy.stack_status(cfn, "s") == "CREATE_COMPLETE"
+    cfn.describe_stacks.return_value = {"Stacks": [{}]}
+    assert deploy.stack_status(cfn, "s") == "UNKNOWN"
+
+
+def test_failed_first_attempt_is_removed_before_creating() -> None:
+    cfn = MagicMock()
+    cfn.describe_stacks.side_effect = [
+        {"Stacks": [{"StackStatus": "ROLLBACK_COMPLETE"}]},
+        _error("ValidationError", "Stack does not exist"),
+    ]
+    deploy.deploy_stack(cfn, "s", "T", {})
+    cfn.delete_stack.assert_called_once_with(StackName="s")
+    cfn.create_stack.assert_called_once()
+
+
+def test_healthy_stack_is_never_deleted() -> None:
+    cfn = MagicMock()
+    cfn.describe_stacks.return_value = {"Stacks": [{"StackStatus": "UPDATE_COMPLETE"}]}
+    deploy.clear_failed_stack(cfn, "s")
+    cfn.delete_stack.assert_not_called()

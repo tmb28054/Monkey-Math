@@ -108,6 +108,25 @@ def ensure_bucket(s3_client: Any, bucket: str, region: str) -> None:
     LOG.info("created bucket %s", bucket)
 
 
+def stack_status(cfn: Any, stack_name: str) -> str | None:
+    """Return the stack's status, or None when it does not exist.
+
+    Args:
+        cfn: A boto3 CloudFormation client.
+        stack_name: Stack name.
+
+    Returns:
+        The CloudFormation status string, or None.
+    """
+    try:
+        stacks = cfn.describe_stacks(StackName=stack_name)["Stacks"]
+    except ClientError as err:
+        if "does not exist" in err.response["Error"]["Message"]:
+            return None
+        raise
+    return str(stacks[0].get("StackStatus", "UNKNOWN"))
+
+
 def stack_exists(cfn: Any, stack_name: str) -> bool:
     """Return True when the stack exists.
 
@@ -118,13 +137,22 @@ def stack_exists(cfn: Any, stack_name: str) -> bool:
     Returns:
         Whether the stack exists.
     """
-    try:
-        cfn.describe_stacks(StackName=stack_name)
-    except ClientError as err:
-        if "does not exist" in err.response["Error"]["Message"]:
-            return False
-        raise
-    return True
+    return stack_status(cfn, stack_name) is not None
+
+
+def clear_failed_stack(cfn: Any, stack_name: str) -> None:
+    """Delete a stack whose first create failed, since it cannot be updated.
+
+    Only ``ROLLBACK_COMPLETE`` stacks are removed. They hold no live resources.
+
+    Args:
+        cfn: A boto3 CloudFormation client.
+        stack_name: Stack name.
+    """
+    if stack_status(cfn, stack_name) == "ROLLBACK_COMPLETE":
+        LOG.info("removing failed first attempt of %s", stack_name)
+        cfn.delete_stack(StackName=stack_name)
+        cfn.get_waiter("stack_delete_complete").wait(StackName=stack_name)
 
 
 def deploy_stack(
@@ -149,6 +177,7 @@ def deploy_stack(
             {"ParameterKey": k, "ParameterValue": v} for k, v in parameters.items()
         ],
     }
+    clear_failed_stack(cfn, stack_name)
     if stack_exists(cfn, stack_name):
         try:
             cfn.update_stack(**args)

@@ -2,7 +2,7 @@
 
 A math-practice app for Amazon Fire tablets that replaces flash cards. Monkeys learn math, and bananas show children how a problem works when they miss it. Progress and usage metrics sync to an AWS API and appear on a CloudWatch dashboard.
 
-**Status:** built and tested in software, **not yet deployed to AWS and not yet run on a tablet.** See [docs/design.md](docs/design.md) section 8 and [docs/device-test-checklist.md](docs/device-test-checklist.md).
+**Status:** backend and dashboard deployed to AWS (us-east-1). The app is built and tested in software but **not yet run on a tablet.** See [docs/design.md](docs/design.md) section 8 and [docs/device-test-checklist.md](docs/device-test-checklist.md).
 
 ## What it does
 

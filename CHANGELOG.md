@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Recorded decisions: levels 14/17 mix multiplication and division, levels 15-16 cap one factor at 20, no progress recovery after reinstall, deploy with the `botthouse` profile.
 - Design: Lottie dropped (all animation uses Reanimated and SVG); metrics use only the Nickname dimension, with per-level results from Logs Insights; the progress read endpoint was removed.
 
+### Fixed
+- Dashboard variable label was over CloudWatch's 30-character limit, which failed the first stack create.
+- `scripts/deploy.py` now removes a stack left in `ROLLBACK_COMPLETE` by a failed first create before trying again.
+
+### Deployed
+- 2026-12-03: `monkey-math` stack in account 711387107691, us-east-1. API `https://tbfvz6jo77.execute-api.us-east-1.amazonaws.com/prod`. Verified with labelled test events (nickname `SmokeTest`).
+
 ### Known gaps
-- Not deployed to AWS. The dashboard JSON passes validation but has not been rendered by CloudWatch.
 - Not run on a device. No APK was built because this machine has no JDK or Android SDK.
