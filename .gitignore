@@ -1,0 +1,14 @@
+trash/
+node_modules/
+.expo/
+dist/
+build/
+android/
+ios/
+app/src/config/generated.ts
+.aws-sam/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.DS_Store
