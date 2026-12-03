@@ -9,6 +9,7 @@ import {
   isLevelComplete,
   isPrime,
   primeFactors,
+  primeTiles,
   seededRng,
 } from '../src/engine';
 
@@ -293,3 +294,21 @@ function generateAfter(source: QuestionSource) {
   source.record(q, true);
   return q;
 }
+
+describe('prime tiles', () => {
+  it('offers every prime a factor list could need', () => {
+    expect(primeTiles(10)).toEqual([2, 3, 5]);
+    expect(primeTiles(46)).toEqual([2, 3, 5, 7, 11, 13, 17, 19, 23]);
+  });
+
+  it('always includes each prime factor of every question', () => {
+    for (const level of [10, 11]) {
+      for (const q of sample(level)) {
+        const tiles = primeTiles(q.operands[0] as number);
+        for (const f of q.answer as number[]) {
+          expect(tiles).toContain(f);
+        }
+      }
+    }
+  });
+});

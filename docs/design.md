@@ -28,10 +28,10 @@ The app is the source of truth while offline. The server stores everything the a
 | Area | Choice | Why |
 |------|--------|-----|
 | App framework | React Native with Expo (TypeScript), built to an APK with EAS or a local `expo prebuild` + Gradle | One codebase, large animation ecosystem, builds an APK for sideloading and the Appstore. The two app-side risks are listed in section 11. |
-| Animation | `react-native-reanimated` + `react-native-svg` for teaching animations. `lottie-react-native` for fixed clips (celebration, confetti). | Teaching animations depend on the numbers in the problem (how many bananas, which groups), so they must be generated from data. Fixed clips can come from free Lottie files and be swapped without code changes. |
+| Animation | `react-native-reanimated` + `react-native-svg` for all animation, including the celebration (falling bananas, hopping monkey). | Teaching animations depend on the numbers in the problem (how many bananas, which groups), so they must be generated from data. Lottie was dropped to keep one animation system and fewer native dependencies. |
 | Art | Monkey and banana drawn as SVG components. Fixed avatars set (6 colours/accessories). | No artist needed. Later replaceable by Lottie or Rive files. |
 | Speech | `expo-speech` (Android TextToSpeech) | Works offline using the device voice. |
-| Sound effects | `expo-audio` with bundled short files | Offline, small. |
+| Sound effects | `expo-audio` with bundled WAV files made by `scripts/make_sounds.py` | Offline, small, no licensing questions. Replace with recorded audio at any time. |
 | Local storage | `expo-sqlite` | Needs atomic writes for the outbox and queries for progress. |
 | Network state | `@react-native-community/netinfo` | Triggers sync when the device comes online. |
 | Unit tests | Jest for the level engine and sync logic | NFR-8. |
@@ -56,7 +56,7 @@ learn-math-firetablet-app/
       store/               SQLite schema, repositories, outbox
       sync/                Uploader, downloader, connectivity trigger
       config/              API URL and key (injected at build time)
-    assets/                Sounds, Lottie clips
+    assets/                Sounds (generated WAV files)
     __tests__/
   backend/
     template.yaml          CloudFormation
@@ -115,34 +115,32 @@ Rules:
 
 ### 4.3 Teaching animations
 
-A lesson is data, not code. For a question, `lessons/` produces a list of **steps**. A single player component runs the steps with Reanimated and speaks each step's caption.
-
+A lesson is data, not code. For a missed question, `buildLesson(question)` in `lessons/` returns a list of **frames**. One player component (`LessonPlayer`) shows each frame in turn, animates its picture with Reanimated, and reads the frame's spoken text aloud.
 ```ts
-type Step =
-  | { kind: 'place';  group: string; count: number; at: Slot; caption: string }
-  | { kind: 'move';   group: string; to: Slot; caption: string }
-  | { kind: 'remove'; group: string; count: number; caption: string }
-  | { kind: 'bundle'; group: string; size: 10; caption: string }   // group into a bunch of 10
-  | { kind: 'hop';    from: number; to: number; label: string; caption: string }
-  | { kind: 'split';  value: number; into: [number, number]; caption: string }
-  | { kind: 'scale';  factor: number; caption: string }
-  | { kind: 'reveal'; value: string; caption: string };
+interface Frame {
+  text: string;   // caption, may contain symbols like + and ×
+  say: string;    // spoken text, words only
+  visual:
+    | { kind: 'bananas'; groups: BananaGroup[] }            // piles and bunches, with crossed-out bananas
+    | { kind: 'hops'; visited: number[]; max: number; direction: 'up' | 'down'; tally: string }
+    | { kind: 'tree'; rows: TreeNode[][] }                  // prime factor tree, one row per split
+    | { kind: 'equation'; lines: string[] };                // working shown as text, last line highlighted
+}
 ```
-
 Lesson builders by family:
 
 | Family | Levels | Builder summary |
 |--------|--------|-----------------|
-| `bananaAdd` | 1, 3 (add) | `place` a, `place` b, `move` together, `reveal` total. |
-| `bananaSub` | 2, 3 (sub) | `place` a, `remove` b with the monkey eating, `reveal` the rest. |
-| `bananaTen` | 4, 6 (add) | Place both groups, `bundle` into 10, show tens and ones, `reveal`. |
-| `bananaTenSub` | 5, 6 (sub) | Place a as tens and ones, break a bunch if needed, `remove` b, `reveal`. |
-| `skipCount` | 7 | `hop` along the sequence by X, ending on the missing term. |
-| `mulCount` | 8 | `hop` by the larger factor, once per unit of the smaller factor, with a counter. |
-| `divCount` | 9 | `hop` backwards by the divisor from the dividend until zero, counting hops. |
-| `primeTree` | 10, 11 | Repeated `split` into the smallest prime factor and the remainder until all leaves are prime. |
-| `mulBreak` | 12, 16, 17 | Choose an easier equal form (below), `split` and `scale`, then `reveal`. |
-| `divBreak` | 13, 15, 17 | Scale dividend and divisor by the same factor to reach an easy divisor (below), then `reveal`. |
+| `bananaAdd` | 1, 3 (add) | Show a bananas, show b more, put them together, count the total. |
+| `bananaSub` | 2, 3 (sub) | Show a bananas, cross out b of them, count what is left. |
+| `bananaTenAdd` | 4, 6 (add) | Show both groups as bunches of 10 plus singles, pack a new bunch when singles reach 10, read the total as bunches and bananas. |
+| `bananaTenSub` | 5, 6 (sub) | Show a as bunches and singles, take away whole bunches first, open a bunch when singles run out, cross out the rest. |
+| `skipCount` | 7 | Hop by X from the term before the blank (or from the step before the first term) to the missing number. |
+| `mulCount` | 8 | Hop by the larger factor, once per unit of the smaller factor, with a hop counter. |
+| `divCount` | 9 | Hop backwards by the divisor from the dividend until zero, counting hops. |
+| `primeTree` | 10, 11 | Split every composite into its smallest prime and the rest, row by row, until all leaves are prime (green). |
+| `mulBreak` | 12, 14, 16, 17 | Halve one factor and double the other until one is a multiple of 10, then multiply and add a zero. Otherwise split into tens and ones (or repeated addition for tiny factors). |
+| `divBreak` | 13, 14, 15, 17 | Scale both numbers so the divisor is 10, then drop a zero. Otherwise split the answer into tens and ones, or repeat subtraction for small answers. |
 
 **Easier forms**
 - Multiplication, `a x b`: if one factor is even and the other is 5, double/halve to make `x 10` (14 x 5 becomes 7 x 10). In general, find the factor pair (p, q) with `a = p*k`, `b = q/k` where `k` makes one factor a multiple of 10 or a power of 10, and the other a smaller whole number. If no such pair exists, split one factor into tens and ones (for example 13 x 6 = 10 x 6 + 3 x 6) and add the parts.
@@ -150,7 +148,7 @@ Lesson builders by family:
 
 Both builders are pure and unit tested against a table of examples (including the two examples from the requirements).
 
-Banana counts above 20 in a scene would be unreadable. For larger values the scene shows bunches (each bunch counts as 10, drawn as a labelled stalk), with at most 20 individual pieces.
+Banana scenes use bunches of 10 once a number reaches 10, so no scene shows more than about 20 pictures. Multiplication and division beyond level 9 use the equation visual, not bananas, because the numbers are too large to draw.
 
 ### 4.4 Audio and speech
 
@@ -231,17 +229,18 @@ The Lambda writes **Embedded Metric Format** log lines, so no `PutMetricData` ca
 | `SessionSeconds` | `Nickname` | Seconds | `session_end.activeSeconds` |
 | `Sessions` | `Nickname` | Count | `session_end` |
 | `Answers` | `Nickname` | Count | `answer` |
-| `CorrectAnswers` | `Nickname` | Count | correct `answer` |
-| `Answers` / `CorrectAnswers` | `Nickname`, `Level` | Count | per level |
-| `AnswerMillis` | `Nickname`, `Level` | Milliseconds | `answer.ms` |
+| `Correct` | `Nickname` | None | `answer`: 1 if correct, 0 if not. Its **average is the success rate**. |
+| `AnswerMillis` | `Nickname` | Milliseconds | `answer.ms` |
+| `LevelReached` | `Nickname` | None | `answer.level`. Its maximum is the highest level played. |
 | `LevelsCompleted` | `Nickname` | Count | `level_complete` |
-| `HighestLevel` | `Nickname` | None | max level reached |
+
+Per-level numbers are **not** CloudWatch metrics. Putting `Level` in the dimensions would create up to 17 times as many billable custom metrics for each child. Per-level accuracy and time per question come from Logs Insights over the structured `answer` log lines instead.
 
 The metric timestamp is the event time, not upload time, so a tablet that was offline for a week still lands on the right days (CloudWatch accepts up to 14 days in the past, which matches the API's 14-day window).
 
 Derived values on the dashboard:
 - **Time per day:** `SUM(SessionSeconds)` with a 1-day period.
-- **Success rate:** metric math `100 * CorrectAnswers / Answers`.
+- **Success rate:** `100 * Average(Correct)`.
 - **Average time per question:** `AVG(AnswerMillis)`.
 
 If two children use the same nickname, their metrics merge. The profile screen rejects duplicate nicknames on one device, which covers the expected use.
@@ -250,12 +249,14 @@ Nickname is a metric dimension, so each child produces a small, fixed set of met
 
 ### 5.4 Dashboard
 
-Defined in the CloudFormation template (`AWS::CloudWatch::Dashboard`).
+Defined in the CloudFormation template (`AWS::CloudWatch::Dashboard`), 14-day default range, days in UTC.
 
-- Dashboard variable **Nickname**, populated from the `Nickname` property of the `MonkeyMath` metrics, with an "all" option.
-- Widgets: minutes per day (bars, 1-day period), sessions per day, success rate, success by level, average seconds per question by level, highest level, levels completed.
-- A Logs Insights widget lists the **most-missed problems** per nickname from the structured event log (`key` where `correct = false`, count, top 10). The Lambda logs each answer event as JSON for this.
-- A table widget with the latest values per nickname for a quick household overview.
+- Two **all kids** charts at the top (active minutes per day and questions per day, using `SEARCH` over the `Nickname` dimension).
+- A **Nickname text box** (a dashboard pattern variable) drives every other widget. CloudWatch cannot build a drop-down for a text pattern, so type the nickname exactly as it appears on the tablet. The all-kids charts show the spellings.
+- Per nickname: active minutes per day, sessions per day, questions per day, success rate, average seconds per question, highest level played and levels completed.
+- Two Logs Insights tables per nickname: **results by level** (answers, success percent, average seconds) and **most-missed problems** (top 10).
+
+The dashboard JSON passes JSON validation and `cfn-lint`. It has not been rendered in AWS yet, so check the `SEARCH(...)/60` arithmetic widget and the pattern variable after the first deploy.
 
 ### 5.5 Security and operations
 
@@ -286,17 +287,17 @@ Defined in the CloudFormation template (`AWS::CloudWatch::Dashboard`).
 | Template | `cfn-lint` and `yamllint`. |
 | On-device | Manual checklist on a Fire HD tablet: both orientations, no-network play, speech, animation speed. |
 
-## 8. Delivery plan
+## 8. Delivery plan and status
 
-1. **M1: Level engine.** Question generators for all 17 levels, tests.
-2. **M2: Backend.** CloudFormation, Lambda, tests, deploy, dashboard.
-3. **M3: App shell.** Profiles, level map, play screen, number pad, SQLite, speech, sound.
-4. **M4: Lessons, part 1.** Levels 1-9 animations and celebration.
-5. **M5: Sync.** Outbox, uploader, progress download, session timing.
-6. **M6: Lessons, part 2.** Levels 10-17 animations.
-7. **M7: Fire tablet testing and polish.** Performance, orientation, kid-testing with the intended users.
-
-M1 and M2 can proceed in parallel.
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| M1 | Level engine for all 17 levels, tests | Done |
+| M2 | CloudFormation, Lambda, dashboard, deploy script, tests | Built and linted. **Not deployed.** |
+| M3 | App shell: profiles, level map, play screen, number pad, SQLite, speech, sound | Built. Bundles with Metro. Not run on a device. |
+| M4 | Teaching animations, levels 1-9, and celebration | Built. Lesson content is unit tested. Animation timing not seen on a device. |
+| M5 | Sync: outbox, uploader, backoff, session timing | Built and unit tested against real SQLite. Not tested against the deployed API. |
+| M6 | Teaching animations, levels 10-17 | Built, same caveat as M4. |
+| M7 | Fire tablet testing and polish | **Not done.** Needs a tablet and an Android toolchain. See `docs/device-test-checklist.md`. |
 
 ## 9. Mapping to requirements
 

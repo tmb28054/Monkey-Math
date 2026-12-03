@@ -1,0 +1,75 @@
+import React from 'react';
+import { Pressable, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
+import { playSfx } from '../audio/sfx';
+import { colors, radius } from './theme';
+
+interface Props {
+  label: string;
+  onPress: () => void;
+  onLongPress?: () => void;
+  tone?: 'green' | 'yellow' | 'orange' | 'plain';
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+  fontSize?: number;
+  silent?: boolean;
+  accessibilityLabel?: string;
+}
+
+const BG = {
+  green: colors.green,
+  yellow: colors.banana,
+  orange: colors.orange,
+  plain: colors.card,
+} as const;
+
+/** A large, easy-to-hit button (at least 56 dp tall). */
+export function Button({
+  label,
+  onPress,
+  onLongPress,
+  tone = 'yellow',
+  disabled = false,
+  style,
+  fontSize = 24,
+  silent = false,
+  accessibilityLabel,
+}: Props) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      disabled={disabled}
+      onPress={() => {
+        if (!silent) {
+          playSfx('tap');
+        }
+        onPress();
+      }}
+      onLongPress={onLongPress}
+      style={({ pressed }) => [
+        styles.base,
+        { backgroundColor: BG[tone], opacity: disabled ? 0.45 : 1, transform: [{ scale: pressed ? 0.96 : 1 }] },
+        style,
+      ]}
+    >
+      <Text style={[styles.label, { fontSize, color: tone === 'green' ? '#fff' : colors.ink }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  base: {
+    minHeight: 56,
+    minWidth: 56,
+    borderRadius: radius.button,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: colors.ink,
+  },
+  label: {
+    fontWeight: '800',
+  },
+});

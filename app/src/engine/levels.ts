@@ -127,6 +127,17 @@ export function isPrime(n: number): boolean {
   return n >= 2 && primeFactors(n).length === 1;
 }
 
+/** Primes a child may tap when decomposing n: every prime up to n / 2. */
+export function primeTiles(n: number): number[] {
+  const out: number[] = [];
+  for (let p = 2; p <= Math.floor(n / 2); p += 1) {
+    if (isPrime(p)) {
+      out.push(p);
+    }
+  }
+  return out;
+}
+
 function make(
   rng: Rng,
   level: number,
