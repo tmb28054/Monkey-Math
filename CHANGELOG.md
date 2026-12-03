@@ -10,3 +10,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Requirements and design documents for Monkey Math (`docs/requirements.md`, `docs/design.md`).
 - Project scaffolding: README, LICENSE, .gitignore, docs index.
+
+### Changed
+- Recorded decisions: levels 14/17 mix multiplication and division, levels 15-16 cap one factor at 20, no progress recovery after reinstall, deploy with the `botthouse` profile.

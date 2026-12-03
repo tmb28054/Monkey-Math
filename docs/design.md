@@ -177,11 +177,11 @@ All state changes and their outbox events are written in one SQLite transaction,
 - Active time is the sum of intervals between touch or answer events, where each gap is capped at 120 seconds. This keeps a tablet left on a table from inflating time.
 - The app emits `session_start` and `session_end` (with `activeSeconds`). If the app is killed, the next launch closes the dangling session using the last recorded activity time.
 
-### 4.7 Sync (FR-25 to FR-29, FR-11)
+### 4.7 Sync (FR-25 to FR-29)
 
 - Trigger: app start, return to foreground, connectivity change to online, session end, and a 5-minute timer while online.
 - Upload: read up to 100 unsent outbox rows, `POST /v1/events`, mark rows sent on a 2xx response. Rows the server reports as duplicates count as sent. Failures use exponential backoff (30 s up to 15 minutes).
-- Download: when a profile exists with no local progress (new install), `GET /v1/profiles/{id}/progress` fills `level_progress`. Profile IDs are random 128-bit values, so only a device that already knows the ID can read the data. Because a reinstall creates a new random profile ID, recovering a child's progress after a reinstall is limited in the first release: the profile-creation screen offers "I was here before" to pick an existing nickname from the server's profile list for this install key. See the open points in section 11.
+- No download: progress is never restored from the server. A reinstall starts at level 1 (A13).
 
 ## 5. Backend design
 
@@ -205,11 +205,7 @@ Authentication: API Gateway API key (`x-api-key`) with a usage plan (rate and bu
 ```
 Response: `{"accepted": n, "duplicates": m}`. Limits: at most 100 events per request and 256 KB. Validation rejects unknown types, nicknames over 20 characters, `ts` more than 14 days old or 1 day in the future, and levels outside 1-17. A rejected event gets an entry in `rejected` with a reason, and the app marks it sent so it does not block the queue.
 
-`GET /v1/profiles/{profileId}/progress`
-```json
-{"profileId": "uuid", "nickname": "Bobo",
- "levels": [{"level": 1, "correctCount": 11, "completed": true, "completedAt": 1796000000000}]}
-```
+There is no read endpoint in the first release. The app does not restore progress from the server (requirement A13).
 
 ### 5.2 DynamoDB
 
@@ -307,7 +303,7 @@ M1 and M2 can proceed in parallel.
 | Requirement | Section |
 |-------------|---------|
 | FR-1 to FR-5 profiles | 4.1, 4.5 |
-| FR-6 to FR-11 levels and progress | 4.2, 4.5, 4.7, 5.2 |
+| FR-6 to FR-11 levels and progress | 4.2, 4.5, 5.2 |
 | FR-12 to FR-16 questions and input | 4.2 |
 | FR-17 to FR-21 feedback and animation | 4.3 |
 | FR-22 to FR-24 audio | 4.4 |
@@ -323,18 +319,13 @@ M1 and M2 can proceed in parallel.
 | Data-driven lessons | Pre-rendered Lottie per problem | Each problem has different numbers, so pre-rendered clips would need thousands of variants. |
 | EMF logs for metrics | `PutMetricData` calls | EMF is cheaper, needs no extra permissions or latency in the Lambda, and carries the event timestamp. |
 | Shared API key | Per-device keys or Cognito | The data is low-risk and the owner asked for no identity provider. A usage plan limits abuse. Per-device keys can be added later without changing the event format. |
-| Server computes progress from events | App pushes absolute progress | Events are idempotent and mergeable, so two tablets for the same profile can't overwrite each other. |
+| Server computes progress from events | App pushes absolute progress | Events are idempotent, so retries never double count. |
 
 ## 11. Risks and open points
 
 1. **TTS on Fire OS.** Fire OS ships its own text-to-speech engine and no Google voices. `expo-speech` should work, but voice quality and the available languages need checking on the actual tablet in M3. Fallback: bundle recorded audio for common phrases.
 2. **Google Play services.** Fire tablets lack them. The chosen libraries do not depend on them, but I will confirm on a device at the end of M3.
-3. **Progress recovery after reinstall.** Profile IDs are generated on the device, so a reinstall loses the link. The "I was here before" flow in 4.7 returns profiles by install key, but a reinstall also creates a new install ID. A simple option is a "recovery code" shown in settings, which the child's guardian can note. I recommend adding it, and I need your decision (see below).
-4. **Large numbers on levels 15 and 16** (see A9).
-5. **Cost.** Mostly CloudWatch custom metrics per nickname. Pricing check before deploy.
+3. **Cost.** Mostly CloudWatch custom metrics per nickname. Pricing check before deploy.
 
-### Decisions needed from you
-- A7: what levels 14 and 17 mix.
-- A9: whether to cap one factor at 20 in levels 15-16.
-- Risk 3: add a recovery code, or accept losing server-linked progress on reinstall.
-- The AWS CLI profile name to deploy with.
+### Decisions
+Resolved on 2026-12-03: levels 14 and 17 mix multiplication and division; levels 15-16 cap one factor at 20; no progress recovery after reinstall; deploy with the `botthouse` AWS profile.

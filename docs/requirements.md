@@ -44,12 +44,13 @@ These were not fully answered. The design uses these defaults until you say othe
 - **A4. Levels 10 and 11 question format.** The child sees a number such as 12 and taps prime tiles (2, 3, 5, 7, ...) to build the factor list, for example 2 x 2 x 3. This avoids typing on a number pad. The child checks the answer with a "Done" button. The order of the factors does not matter.
 - **A5. Level 7 input.** The child fills in the missing number with the number pad. Multiple choice is not used. (Level 7 was first proposed as tap-to-choose, but the later answer said number pad.)
 - **A6. Level 12-17 division.** The dividend is a multiple of the divisor, so answers are whole numbers.
-- **A7. Level 14 and 17.** Level 14 mixes multiplication and division within 1-20. Level 17 mixes multiplication and division within 1-50. The original text for 14 and 17 said "Mix of Multiplication"; I read both as "multiplication and division" mixes, matching the pattern of levels 3 and 6. Please confirm.
+- **A7. Level 14 and 17.** Confirmed. Level 14 mixes multiplication and division within 1-20. Level 17 mixes multiplication and division within 1-50.
 - **A8. Level 13 limits.** Division with divisor and answer 1-20 gives dividends up to 400. Level 13's example (70 / 5) fits. Level 15 uses divisors and answers 1-50, so dividends could reach 2500; see A9.
-- **A9. Level 15-16 size.** Multiplication with both factors up to 50 can reach 2500. Number entry allows up to 4 digits. If this is too hard for the first release, I will cap one factor at 20 in levels 15-16.
+- **A9. Level 15-16 size.** Confirmed. In levels 15 and 16 (and the 1-50 mix in level 17), one factor (or the divisor) is capped at 20 and the other goes up to 50. Products reach at most 1000. Number entry allows up to 4 digits.
 - **A10. Completion counting.** Only correct answers count toward the 11. Wrong answers do not reset progress (see 5.2).
 - **A11. Retry.** After a wrong answer the lesson plays, then the next problem appears. The missed problem may come back later in the same level.
-- **A12. AWS profile.** The AWS CLI profile name was not given. I will ask before deploying.
+- **A12. AWS profile.** Confirmed. Deployments use the `botthouse` AWS CLI profile, us-east-1.
+- **A13. Reinstall.** Confirmed. If the app is reinstalled, profiles and progress start fresh at level 1. There is no recovery code and no progress download.
 
 ## 4. Users
 
@@ -73,7 +74,7 @@ These were not fully answered. The design uses these defaults until you say othe
 - FR-8. A level is complete after the child gives 11 correct answers in that level. Answers across several sessions add up. The count resets only if the child restarts the level.
 - FR-9. Completing a level unlocks the next one and shows a celebration.
 - FR-10. Progress is stored on the device first, then synced to the API.
-- FR-11. When a profile is opened on a device whose local state is empty (for example after a reinstall) and the device is online, the app fetches the profile's progress from the API by profile ID and nickname match. See design section on sync for limits.
+- FR-11. Progress lives on the device. The server keeps a copy for reporting, but the app does not restore from it. A reinstalled app starts every profile at level 1 (A13).
 
 ### 5.3 Questions and answers
 
@@ -186,6 +187,5 @@ For level 7, the sequence has 5 terms. The missing term can be in any position. 
 
 ## 9. Open questions
 
-1. Confirm assumptions A1-A12, especially A7 (what levels 14 and 17 mix) and A9 (cap levels 15-16).
-2. Which AWS CLI profile should deployments use?
-3. Should the app also be usable on phones and non-Fire Android tablets? The design does not prevent it.
+1. Assumptions A1-A6, A8, A10 and A11 are still defaults; tell me if any are wrong.
+2. Should the app also be usable on phones and non-Fire Android tablets? The design does not prevent it.
