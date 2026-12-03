@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Monkey Math",
+    "slug": "monkey-math",
+    "version": "0.1.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFF3C4"
+    },
+    "android": {
+      "package": "net.botthouse.monkeymath",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFF3C4",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "permissions": ["INTERNET", "ACCESS_NETWORK_STATE"]
+    },
+    "plugins": ["expo-audio", "expo-sqlite"]
+  }
+}
