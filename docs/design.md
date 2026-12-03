@@ -9,7 +9,7 @@ Status: Draft for review. Version 0.1, 2026-12-03. Read `requirements.md` first.
 +------------------------------+            +-------------------------------------+
 | UI + animations + speech     |            | API Gateway (REST, API key + plan)  |
 | Level engine (pure TS)       |  HTTPS     |   POST /v1/events                   |
-| SQLite: profiles, progress,  +----------->|   GET  /v1/profiles/{id}/progress   |
+| SQLite: profiles, progress,  +----------->|                                     |
 |   event outbox               |  batches   +-----------------+-------------------+
 +------------------------------+                              |
                                                      Lambda (Python 3.12)
