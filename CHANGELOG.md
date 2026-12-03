@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Backend (`backend/`): events Lambda, CloudFormation template (API Gateway, DynamoDB, CloudWatch metrics, dashboard, alarms), and `scripts/deploy.py`. Not yet deployed.
 - Level engine (`app/src/engine`): question generators for all 17 levels, answer checking, and a question stream with replay of missed problems, with Jest tests.
 - Requirements and design documents for Monkey Math (`docs/requirements.md`, `docs/design.md`).
 - Project scaffolding: README, LICENSE, .gitignore, docs index.

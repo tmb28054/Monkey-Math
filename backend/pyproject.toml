@@ -1,0 +1,36 @@
+[project]
+name = "monkey-math-backend"
+version = "0.1.0"
+description = "Monkey Math events API (Lambda) and deploy tooling"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Topaz Bott" }]
+dependencies = [
+    "boto3==1.43.38",
+]
+
+[project.optional-dependencies]
+test = [
+    "moto[dynamodb]==5.2.0",
+    "pytest==8.3.3",
+    "pytest-cov==5.0.0",
+    "pylint==3.3.1",
+    "bandit==1.9.4",
+    "cfn-lint==1.52.1",
+    "yamllint==1.38.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "../scripts"]
+testpaths = ["tests"]
+markers = ["smoke: fast happy-path checks with no external dependencies"]
+addopts = "--cov=handler --cov=emf --cov=deploy --cov-report=term-missing"
+
+[tool.pylint.main]
+init-hook = "import sys; sys.path[:0] = ['src', '../scripts']"
+
+[tool.pylint.format]
+max-line-length = 88
+
+[tool.black]
+line-length = 88
