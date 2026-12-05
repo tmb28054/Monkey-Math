@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
+Major version: the parent dashboard and all cloud reporting were removed. The app now keeps everything on the tablet.
+
 ### Added
 - Release signing for the Amazon Appstore: `scripts/release_key.py` creates an upload key outside the repo (`~/.monkeymath/`), `scripts/build_apk.py --release` builds a signed AAB and APK, and `app/plugins/withReleaseSigning.js` adds the signing to the generated Android project. The version code is the commit count.
 - App icon, adaptive icon, splash and Appstore icons (`docs/store/`) drawn from the app's monkey by `scripts/make_icons.py`.
