@@ -11,6 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Line, Path } from 'react-native-svg';
+import { StoryPart } from '../engine/types';
 import { BananaGroup, Visual } from '../lessons/types';
 import { Banana, Bunch, Monkey } from './art';
 import { AVATARS } from './avatars';
@@ -172,6 +173,23 @@ function Equation({ lines }: { lines: string[] }) {
   );
 }
 
+/** A story with its numbers shown big and highlighted. */
+export function StoryText({ parts, size = 26 }: { parts: StoryPart[]; size?: number }) {
+  return (
+    <Text style={[styles.story, { fontSize: size, lineHeight: size * 1.45 }]}>
+      {parts.map((p, i) =>
+        p.number ? (
+          <Text key={i} style={[styles.storyNumber, { fontSize: size * 1.25 }]}>
+            {p.text}
+          </Text>
+        ) : (
+          <Text key={i}>{p.text}</Text>
+        ),
+      )}
+    </Text>
+  );
+}
+
 /** Draws one lesson frame's picture. */
 export function VisualView({ visual }: { visual: Visual }) {
   const [width, setWidth] = useState(0);
@@ -191,6 +209,10 @@ export function VisualView({ visual }: { visual: Visual }) {
           />
         ) : visual.kind === 'tree' ? (
           <Tree rows={visual.rows} />
+        ) : visual.kind === 'story' ? (
+          <Animated.View entering={FadeIn} style={styles.storyBox}>
+            <StoryText parts={visual.parts} size={28} />
+          </Animated.View>
         ) : (
           <Equation lines={visual.lines} />
         )
@@ -221,4 +243,11 @@ const styles = StyleSheet.create({
   eqLine: { fontWeight: '800', color: colors.ink },
   eqEarlier: { fontSize: 24, opacity: 0.55 },
   eqLast: { fontSize: 40, color: colors.greenDark },
+  storyBox: { maxWidth: 720, paddingHorizontal: 8 },
+  story: { color: colors.ink, fontWeight: '700', textAlign: 'center' },
+  storyNumber: {
+    color: colors.greenDark,
+    fontWeight: '900',
+    backgroundColor: colors.banana,
+  },
 });

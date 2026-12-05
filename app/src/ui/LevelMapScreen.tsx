@@ -72,7 +72,7 @@ function Tile({
   );
 }
 
-/** A jungle path of 17 levels. The next level to play pulses. */
+/** A jungle path of 21 levels. The next level to play pulses. */
 export function LevelMapScreen({ profile, states, onPlay, onSwitch }: Props) {
   const unlocked = Store.unlockedLevel(states);
   const firstOpen = states.find((s) => !s.completed)?.level ?? states.length;

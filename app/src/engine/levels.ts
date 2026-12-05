@@ -1,7 +1,8 @@
 import { defaultRng, pick, randInt, randomId } from './rng';
+import { STORIES, StoryKind, pickNames, renderStory, storyText } from './stories';
 import { LevelInfo, Op, Question, Rng } from './types';
 
-export const LEVEL_COUNT = 17;
+export const LEVEL_COUNT = 21;
 
 /** Correct answers needed to complete a level. */
 export const REQUIRED_CORRECT = 11;
@@ -39,7 +40,13 @@ interface PrimeSpec {
   range: Range;
 }
 
-type OpSpec = AddSubSpec | MulSpec | DivSpec | SkipSpec | PrimeSpec;
+/** A word problem built from one of 50 templates for the op. */
+interface StorySpec {
+  op: StoryKind;
+  story: true;
+}
+
+type OpSpec = AddSubSpec | MulSpec | DivSpec | SkipSpec | PrimeSpec | StorySpec;
 
 interface LevelDef {
   title: string;
@@ -48,7 +55,7 @@ interface LevelDef {
 
 const MUL_9: MulSpec = { op: 'mul', a: { min: 0, max: 9 }, b: { min: 0, max: 9 } };
 const MUL_20: MulSpec = { op: 'mul', a: { min: 1, max: 20 }, b: { min: 1, max: 20 } };
-// Levels 15-17: one factor goes to 50, the other is capped at 20 (requirement A9).
+// Levels 19-21: one factor goes to 50, the other is capped at 20 (requirement A9).
 const MUL_50: MulSpec = { op: 'mul', a: { min: 1, max: 50 }, b: { min: 1, max: 20 } };
 const DIV_9: DivSpec = { op: 'div', d: { min: 1, max: 9 }, q: { min: 0, max: 9 } };
 const DIV_20: DivSpec = { op: 'div', d: { min: 1, max: 20 }, q: { min: 1, max: 20 } };
@@ -73,17 +80,21 @@ const LEVELS: Record<number, LevelDef> = {
       { op: 'sub', max: 19 },
     ],
   },
-  7: { title: 'Counting by', specs: [{ op: 'skip' }] },
-  8: { title: 'Multiplication 0-9', specs: [MUL_9] },
-  9: { title: 'Division 0-9', specs: [DIV_9] },
-  10: { title: 'Prime factors 4-10', specs: [{ op: 'prime', range: { min: 4, max: 10 } }] },
-  11: { title: 'Prime factors 4-50', specs: [{ op: 'prime', range: { min: 4, max: 50 } }] },
-  12: { title: 'Multiplication 1-20', specs: [MUL_20] },
-  13: { title: 'Division 1-20', specs: [DIV_20] },
-  14: { title: 'Multiply and divide 1-20', specs: [MUL_20, DIV_20] },
-  15: { title: 'Division 1-50', specs: [DIV_50] },
-  16: { title: 'Multiplication 1-50', specs: [MUL_50] },
-  17: { title: 'Multiply and divide 1-50', specs: [MUL_50, DIV_50] },
+  7: { title: 'Adding stories', specs: [{ op: 'add', story: true }] },
+  8: { title: 'Taking away stories', specs: [{ op: 'sub', story: true }] },
+  9: { title: 'Counting by', specs: [{ op: 'skip' }] },
+  10: { title: 'Multiplication 0-9', specs: [MUL_9] },
+  11: { title: 'Division 0-9', specs: [DIV_9] },
+  12: { title: 'Multiplying stories', specs: [{ op: 'mul', story: true }] },
+  13: { title: 'Sharing stories', specs: [{ op: 'div', story: true }] },
+  14: { title: 'Prime factors 4-10', specs: [{ op: 'prime', range: { min: 4, max: 10 } }] },
+  15: { title: 'Prime factors 4-50', specs: [{ op: 'prime', range: { min: 4, max: 50 } }] },
+  16: { title: 'Multiplication 1-20', specs: [MUL_20] },
+  17: { title: 'Division 1-20', specs: [DIV_20] },
+  18: { title: 'Multiply and divide 1-20', specs: [MUL_20, DIV_20] },
+  19: { title: 'Division 1-50', specs: [DIV_50] },
+  20: { title: 'Multiplication 1-50', specs: [MUL_50] },
+  21: { title: 'Multiply and divide 1-50', specs: [MUL_50, DIV_50] },
 };
 
 function levelDef(level: number): LevelDef {
@@ -230,7 +241,55 @@ function genPrime(rng: Rng, level: number, spec: PrimeSpec): Question {
   );
 }
 
+/**
+ * Story numbers. Zero reads oddly in a story ("Milo finds 0 shells"), so stories use 1-9.
+ * Multiplication has 2-9 groups and division splits by 2-9, so sharing always makes sense.
+ */
+function storyNumbers(rng: Rng, kind: StoryKind): { operands: number[]; values: Record<string, number>; answer: number } {
+  switch (kind) {
+    case 'add': {
+      const a = randInt(rng, 1, 9);
+      const b = randInt(rng, 1, 9);
+      return { operands: [a, b], values: { a, b }, answer: a + b };
+    }
+    case 'sub': {
+      const a = randInt(rng, 2, 9);
+      const b = randInt(rng, 1, a);
+      return { operands: [a, b], values: { a, b }, answer: a - b };
+    }
+    case 'mul': {
+      const a = randInt(rng, 2, 9);
+      const b = randInt(rng, 1, 9);
+      return { operands: [a, b], values: { a, b }, answer: a * b };
+    }
+    case 'div': {
+      const d = randInt(rng, 2, 9);
+      const q = randInt(rng, 1, 9);
+      return { operands: [d * q, d], values: { t: d * q, d }, answer: q };
+    }
+  }
+}
+
+const STORY_SYMBOL: Record<StoryKind, string> = { add: '+', sub: '-', mul: 'x', div: '/' };
+
+function genStory(rng: Rng, level: number, kind: StoryKind): Question {
+  const templates = STORIES[kind];
+  const index = Math.floor(rng.next() * templates.length);
+  const [name, friend] = pickNames(rng);
+  const { operands, values, answer } = storyNumbers(rng, kind);
+  const parts = renderStory(templates[index] as (typeof templates)[number], values, name, friend);
+  const text = storyText(parts);
+  const [x, y] = operands as [number, number];
+  return {
+    ...make(rng, level, kind, operands, text, text, answer, `${kind}:${x}${STORY_SYMBOL[kind]}${y}`),
+    story: parts,
+  };
+}
+
 function generateFromSpec(rng: Rng, level: number, spec: OpSpec): Question {
+  if ('story' in spec) {
+    return genStory(rng, level, spec.op);
+  }
   switch (spec.op) {
     case 'add':
       return genAdd(rng, level, spec);

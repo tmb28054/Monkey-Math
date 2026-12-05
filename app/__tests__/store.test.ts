@@ -104,7 +104,7 @@ describe('level progress', () => {
     const h = await harness();
     const p = await h.store.createProfile('Bobo', 'm');
     const states = await h.store.levelStates(p.id);
-    expect(states).toHaveLength(17);
+    expect(states).toHaveLength(21);
     expect(Store.unlockedLevel(states)).toBe(1);
   });
 
@@ -140,18 +140,18 @@ describe('level progress', () => {
     expect(Store.unlockedLevel(await h.store.levelStates(b.id))).toBe(1);
   });
 
-  it('caps the unlocked level at 17', () => {
-    const states = Array.from({ length: 17 }, (_, i) => ({
+  it('caps the unlocked level at 21', () => {
+    const states = Array.from({ length: 21 }, (_, i) => ({
       level: i + 1,
       correctCount: 11,
       answers: 11,
       completed: true,
     }));
-    expect(Store.unlockedLevel(states)).toBe(17);
+    expect(Store.unlockedLevel(states)).toBe(21);
   });
 
   it('stops unlocking at the first incomplete level', () => {
-    const states = Array.from({ length: 17 }, (_, i) => ({
+    const states = Array.from({ length: 21 }, (_, i) => ({
       level: i + 1,
       correctCount: 0,
       answers: 0,

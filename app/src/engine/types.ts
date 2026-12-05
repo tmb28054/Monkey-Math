@@ -6,6 +6,12 @@ export interface Rng {
   next(): number;
 }
 
+/** A piece of a story question. Numbers are separate parts so they can be highlighted. */
+export interface StoryPart {
+  text: string;
+  number: boolean;
+}
+
 export interface Question {
   /** Random id for this presentation of the question. */
   id: string;
@@ -26,6 +32,8 @@ export interface Question {
   answer: number | number[];
   /** Normalised identity of the problem, used for repeat checks and most-missed stats. */
   key: string;
+  /** Story levels only: the story, split so numbers can be highlighted. */
+  story?: StoryPart[];
 }
 
 export interface LevelInfo {

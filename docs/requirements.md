@@ -10,6 +10,8 @@ The first users are the owner's foster children. Publishing to the Amazon Appsto
 
 ## 2. Decisions from the planning discussion
 
+On 2026-12-03 the level list grew from 17 to 21 levels by adding four story levels (7, 8, 12, 13). No tablet had saved progress yet, so no migration was needed.
+
 | # | Topic | Decision |
 |---|-------|----------|
 | 1 | Platform | Fire OS tablets (Android). Sideloaded APK first. Appstore later, maybe. |
@@ -23,7 +25,7 @@ The first users are the owner's foster children. Publishing to the Amazon Appsto
 | 9 | Input | Number pad. |
 | 10 | Pressure | No timer and no speed scoring. |
 | 11 | After a wrong answer | Show the banana lesson, then move to the next problem. |
-| 12 | Level 17 | Multiplication, numbers 1-50. Division and multiplication problems are built from products. |
+| 12 | Last level | Multiplication and division, numbers 1-50 (level 21 since 2026-12-03). Division and multiplication problems are built from products. |
 | 13 | Text | Correct spelling. All text and feedback are also spoken aloud. |
 | 14 | Animation | Use an existing animation framework, not hand-built engines. |
 | 15 | Audio | Sound effects and speech included. |
@@ -39,14 +41,14 @@ The first users are the owner's foster children. Publishing to the Amazon Appsto
 These were not fully answered. The design uses these defaults until you say otherwise.
 
 - **A1. Level 4-6 range.** The operands are 0-19. Subtraction results are never negative. Addition results can reach 38.
-- **A2. Level 8 zero.** Multiplication includes 0 as a factor, as written (0-9).
-- **A3. Level 9 division.** Division uses whole-number answers only, built from products. The divisor is 1-9 (never 0). The dividend is at most 81. The answer is 0-9.
-- **A4. Levels 10 and 11 question format.** The child sees a number such as 12 and taps prime tiles (2, 3, 5, 7, ...) to build the factor list, for example 2 x 2 x 3. This avoids typing on a number pad. The child checks the answer with a "Done" button. The order of the factors does not matter.
-- **A5. Level 7 input.** The child fills in the missing number with the number pad. Multiple choice is not used. (Level 7 was first proposed as tap-to-choose, but the later answer said number pad.)
-- **A6. Level 12-17 division.** The dividend is a multiple of the divisor, so answers are whole numbers.
-- **A7. Level 14 and 17.** Confirmed. Level 14 mixes multiplication and division within 1-20. Level 17 mixes multiplication and division within 1-50.
-- **A8. Level 13 limits.** Division with divisor and answer 1-20 gives dividends up to 400. Level 13's example (70 / 5) fits. Level 15 uses divisors and answers 1-50, so dividends could reach 2500; see A9.
-- **A9. Level 15-16 size.** Confirmed. In levels 15 and 16 (and the 1-50 mix in level 17), one factor (or the divisor) is capped at 20 and the other goes up to 50. Products reach at most 1000. Number entry allows up to 4 digits.
+- **A2. Level 10 zero.** Multiplication includes 0 as a factor, as written (0-9).
+- **A3. Level 11 division.** Division uses whole-number answers only, built from products. The divisor is 1-9 (never 0). The dividend is at most 81. The answer is 0-9.
+- **A4. Levels 14 and 15 question format.** The child sees a number such as 12 and taps prime tiles (2, 3, 5, 7, ...) to build the factor list, for example 2 x 2 x 3. This avoids typing on a number pad. The child checks the answer with a "Done" button. The order of the factors does not matter.
+- **A5. Level 9 input.** The child fills in the missing number with the number pad. Multiple choice is not used. (Skip counting was first proposed as tap-to-choose, but the later answer said number pad.)
+- **A6. Level 16-21 division.** The dividend is a multiple of the divisor, so answers are whole numbers.
+- **A7. Levels 18 and 21.** Confirmed. Level 18 mixes multiplication and division within 1-20. Level 21 mixes multiplication and division within 1-50.
+- **A8. Level 17 limits.** Division with divisor and answer 1-20 gives dividends up to 400. Level 17's example (70 / 5) fits. Level 19 has answers up to 50; see A9.
+- **A9. Level 19-20 size.** Confirmed. In levels 19 and 20 (and the 1-50 mix in level 21), one factor (or the divisor) is capped at 20 and the other goes up to 50. Products reach at most 1000. Number entry allows up to 4 digits.
 - **A10. Completion counting.** Only correct answers count toward the 11. Wrong answers do not reset progress (see 5.2).
 - **A11. Retry.** After a wrong answer the lesson plays, then the next problem appears. The missed problem may come back later in the same level.
 - **A12. AWS profile.** Confirmed. Deployments use the `botthouse` AWS CLI profile, us-east-1.
@@ -69,7 +71,7 @@ These were not fully answered. The design uses these defaults until you say othe
 
 ### 5.2 Levels and progress
 
-- FR-6. The app has 17 levels, defined in section 6.
+- FR-6. The app has 21 levels, defined in section 6. Four of them (7, 8, 12, 13) are word problems built from 50 templates each.
 - FR-7. A child starts at the highest unlocked level for their profile. A child can replay any unlocked level.
 - FR-8. A level is complete after the child gives 11 correct answers in that level. Answers across several sessions add up. The count resets only if the child restarts the level.
 - FR-9. Completing a level unlocks the next one and shows a celebration.
@@ -80,7 +82,7 @@ These were not fully answered. The design uses these defaults until you say othe
 
 - FR-12. Each question is generated from the level's rules, so no fixed question bank is needed.
 - FR-13. The app reads each question aloud automatically, with a button to hear it again.
-- FR-14. Answers use an on-screen number pad with digits, a backspace key and a submit key. Levels 10 and 11 use prime tiles (A4).
+- FR-14. Answers use an on-screen number pad with digits, a backspace key and a submit key. Levels 14 and 15 use prime tiles (A4).
 - FR-15. There is no timer. The app records the time to answer but never shows it to the child.
 - FR-16. The app avoids repeating the same question back to back.
 
@@ -98,17 +100,18 @@ These were not fully answered. The design uses these defaults until you say othe
 | 4 | Bananas fill a bunch of 10 first, then the leftover bananas are added, and the total is read as tens and ones. |
 | 5 | Start with a full bunch of 10 plus ones. Break a bunch when needed, then take bananas away. |
 | 6 | The animation for the question's operation (level 4 or 5). |
-| 7 | The monkey counts by X along the sequence, hopping from branch to branch, and lands on the missing number. |
-| 8 | The monkey counts by the larger factor, once per group of the smaller factor, with a bunch of bananas on each hop. |
-| 9 | The monkey counts backwards from the dividend by the divisor, with a counter showing how many hops reach zero. |
-| 10, 11 | The number splits into a tree of two factors, and splitting continues until only primes are left. |
-| 12 | Break the numbers into an easier equal problem, for example 14 x 5 becomes 7 x 10, by halving one factor and doubling the other. |
-| 13 | Scale both numbers by the same amount to make an easier division, for example 70 / 5 becomes 140 / 10. |
-| 14 | The animation for the question's operation (level 12 or 13). |
-| 15 | Same style as level 13. |
-| 16 | Same style as level 12. |
-| 17 | The animation for the question's operation (level 12 or 13 style). |
-
+| 7, 8 | Read the story again with its numbers highlighted, name the sum it asks for, then the level 1 or 2 banana animation. |
+| 9 | The monkey counts by X along the sequence, hopping from branch to branch, and lands on the missing number. |
+| 10 | The monkey counts by the larger factor, once per group of the smaller factor, with a hop counter. |
+| 11 | The monkey counts backwards from the dividend by the divisor, with a counter showing how many hops reach zero. |
+| 12, 13 | Read the story again with its numbers highlighted, name the sum it asks for, then the level 10 or 11 counting animation. |
+| 14, 15 | The number splits into a tree of two factors, and splitting continues until only primes are left. |
+| 16 | Break the numbers into an easier equal problem, for example 14 x 5 becomes 7 x 10, by halving one factor and doubling the other. |
+| 17 | Scale both numbers by the same amount to make an easier division, for example 70 / 5 becomes 140 / 10. |
+| 18 | The animation for the question's operation (level 16 or 17). |
+| 19 | Same style as level 17. |
+| 20 | Same style as level 16. |
+| 21 | The animation for the question's operation (level 16 or 17 style). |
 - FR-20. The child can skip a teaching animation by tapping, after a short minimum display time of 2 seconds.
 - FR-21. Animations use an animation framework (see the design).
 
@@ -151,19 +154,25 @@ These were not fully answered. The design uses these defaults until you say othe
 | 4 | Addition | 0-19 | Operands 0-19. |
 | 5 | Subtraction | 0-19 | Operands 0-19, result >= 0. |
 | 6 | Add and subtract | 0-19 | Mix of levels 4 and 5. |
-| 7 | Skip counting | X in 2-9, up to 10 x X | A sequence with one missing term, for example 5, 10, 15, __, 25. |
-| 8 | Multiplication | 0-9 | Factors 0-9. |
-| 9 | Division | 0-9 | Divisor 1-9, answer 0-9, built from products. |
-| 10 | Prime decomposition | 4-10 | Break the number into prime factors. |
-| 11 | Prime decomposition | 4-50 | Same, larger numbers. |
-| 12 | Multiplication | 1-20 | Factors 1-20. |
-| 13 | Division | 1-20 | Divisor and answer 1-20, built from products. |
-| 14 | Mixed | 1-20 | Multiplication and division from levels 12 and 13. |
-| 15 | Division | 1-50 | Divisor and answer 1-50, built from products. |
-| 16 | Multiplication | 1-50 | Factors 1-50. |
-| 17 | Mixed | 1-50 | Multiplication and division from levels 15 and 16. |
+| 7 | Addition stories | 1-9 | A word problem from one of 50 templates. Both numbers 1-9. |
+| 8 | Subtraction stories | 1-9 | 50 templates. Start 2-9, take away 1 up to the start, result >= 0. |
+| 9 | Skip counting | X in 2-9, up to 10 x X | A sequence with one missing term, for example 5, 10, 15, __, 25. |
+| 10 | Multiplication | 0-9 | Factors 0-9. |
+| 11 | Division | 0-9 | Divisor 1-9, answer 0-9, built from products. |
+| 12 | Multiplication stories | 1-9 | 50 templates. 2-9 groups with 1-9 items in each. |
+| 13 | Division stories | 1-9 | 50 templates, sharing and grouping. Divisor 2-9, answer 1-9, built from products. |
+| 14 | Prime decomposition | 4-10 | Break the number into prime factors. |
+| 15 | Prime decomposition | 4-50 | Same, larger numbers. |
+| 16 | Multiplication | 1-20 | Factors 1-20. |
+| 17 | Division | 1-20 | Divisor and answer 1-20, built from products. |
+| 18 | Mixed | 1-20 | Multiplication and division from levels 16 and 17. |
+| 19 | Division | 1-50 | Answer 1-50, divisor capped at 20, built from products. |
+| 20 | Multiplication | 1-50 | One factor 1-50, the other capped at 20. |
+| 21 | Mixed | 1-50 | Multiplication and division from levels 19 and 20. |
 
-For level 7, the sequence has 5 terms. The missing term can be in any position. X is chosen at random from 2-9, and the sequence starts at a multiple of X. The sequence never goes beyond 10 x X.
+For level 9, the sequence has 5 terms. The missing term can be in any position. X is chosen at random from 2-9, and the sequence starts at a multiple of X. The sequence never goes beyond 10 x X.
+
+Story levels (7, 8, 12, 13) use 1-9 instead of 0-9, because a zero reads oddly in a story ("Milo finds 0 shells"). Stories use invented animal characters, are read aloud, and are answered with the number pad. A count that can be 1 is always the object of a verb, so every template reads correctly for any number.
 
 ## 7. Non-functional requirements
 

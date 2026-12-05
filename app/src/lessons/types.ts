@@ -1,3 +1,5 @@
+import { StoryPart } from '../engine/types';
+
 /** One bunch holds this many bananas. */
 export const BUNCH = 10;
 
@@ -24,7 +26,9 @@ export type Visual =
   /** Rows of a factor tree, top to bottom. */
   | { kind: 'tree'; rows: TreeNode[][] }
   /** Lines of working shown as text. The last line is highlighted. */
-  | { kind: 'equation'; lines: string[] };
+  | { kind: 'equation'; lines: string[] }
+  /** A story question with its numbers highlighted. */
+  | { kind: 'story'; parts: StoryPart[] };
 
 export interface Frame {
   /** Text shown under the picture. May contain math symbols. */

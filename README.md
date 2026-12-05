@@ -6,7 +6,7 @@ A math-practice app for Amazon Fire tablets that replaces flash cards. Monkeys l
 
 ## What it does
 
-- 17 levels: addition and subtraction (0-9, 0-19), counting by X, multiplication, division, prime factors, and larger multiplication and division.
+- 21 levels: addition and subtraction (0-9, 0-19), story problems for all four operations, counting by X, multiplication, division, prime factors, and larger multiplication and division.
 - Number-pad answers, read aloud, no timer. 11 correct answers complete a level.
 - A wrong answer plays a teaching animation (bananas, hops, factor tree, or an easier equal problem), then moves on.
 - Profiles live on the tablet. No login. Works offline and uploads later.

@@ -27,7 +27,8 @@ MAX_BODY_BYTES = 256 * 1024
 MAX_AGE_SECONDS = 14 * 24 * 3600
 MAX_FUTURE_SECONDS = 24 * 3600
 EVENT_TTL_SECONDS = 400 * 24 * 3600
-LEVELS = range(1, 18)
+LEVEL_COUNT = 21
+LEVELS = range(1, LEVEL_COUNT + 1)
 EVENT_TYPES = {"session_start", "session_end", "answer", "level_complete"}
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
@@ -137,7 +138,7 @@ def validate_event(event: Any, now_ms: int) -> None:
     if etype in ("answer", "level_complete"):
         level = event.get("level")
         if not _is_int(level) or level not in LEVELS:
-            raise ValidationError("level must be 1-17")
+            raise ValidationError(f"level must be 1-{LEVEL_COUNT}")
     if etype == "answer":
         _check_answer(event)
     if etype == "session_end":

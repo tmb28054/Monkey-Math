@@ -16,6 +16,7 @@ import { Celebration } from './Celebration';
 import { AnswerBox, NumberPad, PrimeTiles } from './inputs';
 import { LessonPlayer } from './LessonPlayer';
 import { colors, radius } from './theme';
+import { StoryText } from './visuals';
 
 type Phase = 'ask' | 'right' | 'lesson' | 'done';
 
@@ -154,9 +155,15 @@ export function PlayScreen({ services, profile, level, state, onExit, onNextLeve
 
   const question$ = (
     <View style={styles.questionBox}>
-      <Text style={styles.prompt} accessibilityLabel={question.spoken}>
-        {question.prompt}
-      </Text>
+      {question.story ? (
+        <View style={styles.storyPrompt} accessibilityLabel={question.spoken}>
+          <StoryText parts={question.story} size={landscape ? 24 : 26} />
+        </View>
+      ) : (
+        <Text style={styles.prompt} accessibilityLabel={question.spoken}>
+          {question.prompt}
+        </Text>
+      )}
       <Button label="🔊 Hear it" accessibilityLabel="Hear the question again" tone="plain" fontSize={20} onPress={() => void speak(question.spoken)} />
       <AnswerBox text={answerText} placeholder={isPrimeLevel ? 'tap primes' : '?'} />
     </View>
@@ -223,6 +230,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.leaf,
   },
   prompt: { fontSize: 56, fontWeight: '800', color: colors.ink, textAlign: 'center' },
+  storyPrompt: { maxWidth: 480 },
   lessonWrap: { flex: 1 },
   doneButtons: { flexDirection: 'row', gap: 12, marginTop: 8 },
 });

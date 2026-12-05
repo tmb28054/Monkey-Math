@@ -72,7 +72,7 @@ learn-math-firetablet-app/
 ### 4.1 Screens
 
 1. **Profiles.** Large avatar tiles, an "add monkey" tile. Long-press a tile for delete (FR-4).
-2. **Level map.** A jungle path with 17 stops. Completed levels show a banana medal. Locked levels are dimmed. The current level pulses.
+2. **Level map.** A jungle path with 21 stops. Completed levels show a banana medal. Locked levels are dimmed. The current level pulses.
 3. **Play.** Question on top, the child's answer in a box, number pad at the bottom (landscape: pad on the right). A speaker button repeats the question. A progress row of 11 bananas fills as the child gets answers right.
 4. **Feedback overlay.** Celebration on correct answers. Teaching animation on wrong answers.
 5. **Level complete.** A bigger celebration, then back to the level map or on to the next level.
@@ -108,8 +108,9 @@ Rules:
 - `generate` never returns the same `key` as `last` (FR-16).
 - Subtraction draws `a >= b`. Division picks answer and divisor first, then sets the dividend to their product, so every division is exact (A3, A6).
 - Mixed levels choose the op at random, roughly half each, with the constraint that the same op does not appear more than 3 times in a row.
-- Level 7 follows requirements section 6.
-- Levels 10 and 11 pick a number in range, and the answer is its sorted prime factor list. Primes themselves (5, 7) are excluded by the range 4-10 and 4-50 rule only when composite is required. The generator draws composites only, since "decomposing" a prime has no meaning.
+- Level 9 (skip counting) follows requirements section 6.
+- Story levels (7, 8, 12, 13) pick one of 50 templates for the op (`engine/stories.ts`), two different character names and the numbers, and fill the template. The story is kept as parts so the numbers can be highlighted. `prompt` and `spoken` are the story text, and `key` is the same as for the plain number problem (for example `add:3+4`).
+- Levels 14 and 15 pick a number in range, and the answer is its sorted prime factor list. Primes themselves (5, 7) are excluded by the range 4-10 and 4-50 rule only when composite is required. The generator draws composites only, since "decomposing" a prime has no meaning.
 - Missed problems are replayed. If the child missed a question, its `key` goes into a small per-level retry list and is mixed back in after at least 3 other questions (A11).
 - Level completion: `correctCount >= 11` (FR-8). The count is stored per profile and level and survives restarts.
 
@@ -124,23 +125,26 @@ interface Frame {
     | { kind: 'bananas'; groups: BananaGroup[] }            // piles and bunches, with crossed-out bananas
     | { kind: 'hops'; visited: number[]; max: number; direction: 'up' | 'down'; tally: string }
     | { kind: 'tree'; rows: TreeNode[][] }                  // prime factor tree, one row per split
-    | { kind: 'equation'; lines: string[] };                // working shown as text, last line highlighted
+    | { kind: 'equation'; lines: string[] }                 // working shown as text, last line highlighted
+    | { kind: 'story'; parts: StoryPart[] };                // a story question with its numbers highlighted
 }
 ```
+Story questions (levels 7, 8, 12, 13) get two frames first: the story again with its numbers highlighted (a `story` visual), then the sum it asks for, such as `3 + 4 = ?`. The number lesson for the level family follows.
+
 Lesson builders by family:
 
 | Family | Levels | Builder summary |
 |--------|--------|-----------------|
-| `bananaAdd` | 1, 3 (add) | Show a bananas, show b more, put them together, count the total. |
-| `bananaSub` | 2, 3 (sub) | Show a bananas, cross out b of them, count what is left. |
+| `bananaAdd` | 1, 3, 7 (add) | Show a bananas, show b more, put them together, count the total. |
+| `bananaSub` | 2, 3, 8 (sub) | Show a bananas, cross out b of them, count what is left. |
 | `bananaTenAdd` | 4, 6 (add) | Show both groups as bunches of 10 plus singles, pack a new bunch when singles reach 10, read the total as bunches and bananas. |
 | `bananaTenSub` | 5, 6 (sub) | Show a as bunches and singles, take away whole bunches first, open a bunch when singles run out, cross out the rest. |
-| `skipCount` | 7 | Hop by X from the term before the blank (or from the step before the first term) to the missing number. |
-| `mulCount` | 8 | Hop by the larger factor, once per unit of the smaller factor, with a hop counter. |
-| `divCount` | 9 | Hop backwards by the divisor from the dividend until zero, counting hops. |
-| `primeTree` | 10, 11 | Split every composite into its smallest prime and the rest, row by row, until all leaves are prime (green). |
-| `mulBreak` | 12, 14, 16, 17 | Halve one factor and double the other until one is a multiple of 10, then multiply and add a zero. Otherwise split into tens and ones (or repeated addition for tiny factors). |
-| `divBreak` | 13, 14, 15, 17 | Scale both numbers so the divisor is 10, then drop a zero. Otherwise split the answer into tens and ones, or repeat subtraction for small answers. |
+| `skipCount` | 9 | Hop by X from the term before the blank (or from the step before the first term) to the missing number. |
+| `mulCount` | 10, 12 | Hop by the larger factor, once per unit of the smaller factor, with a hop counter. |
+| `divCount` | 11, 13 | Hop backwards by the divisor from the dividend until zero, counting hops. |
+| `primeTree` | 14, 15 | Split every composite into its smallest prime and the rest, row by row, until all leaves are prime (green). |
+| `mulBreak` | 16, 18, 20, 21 | Halve one factor and double the other until one is a multiple of 10, then multiply and add a zero. Otherwise split into tens and ones (or repeated addition for tiny factors). |
+| `divBreak` | 17, 18, 19, 21 | Scale both numbers so the divisor is 10, then drop a zero. Otherwise split the answer into tens and ones, or repeat subtraction for small answers. |
 
 **Easier forms**
 - Multiplication, `a x b`: if one factor is even and the other is 5, double/halve to make `x 10` (14 x 5 becomes 7 x 10). In general, find the factor pair (p, q) with `a = p*k`, `b = q/k` where `k` makes one factor a multiple of 10 or a power of 10, and the other a smaller whole number. If no such pair exists, split one factor into tens and ones (for example 13 x 6 = 10 x 6 + 3 x 6) and add the parts.
@@ -148,7 +152,7 @@ Lesson builders by family:
 
 Both builders are pure and unit tested against a table of examples (including the two examples from the requirements).
 
-Banana scenes use bunches of 10 once a number reaches 10, so no scene shows more than about 20 pictures. Multiplication and division beyond level 9 use the equation visual, not bananas, because the numbers are too large to draw.
+Banana scenes use bunches of 10 once a number reaches 10, so no scene shows more than about 20 pictures. Multiplication and division from level 16 on use the equation visual, not bananas, because the numbers are too large to draw.
 
 ### 4.4 Audio and speech
 
@@ -201,7 +205,7 @@ Authentication: API Gateway API key (`x-api-key`) with a usage plan (rate and bu
   ]
 }
 ```
-Response: `{"accepted": n, "duplicates": m}`. Limits: at most 100 events per request and 256 KB. Validation rejects unknown types, nicknames over 20 characters, `ts` more than 14 days old or 1 day in the future, and levels outside 1-17. A rejected event gets an entry in `rejected` with a reason, and the app marks it sent so it does not block the queue.
+Response: `{"accepted": n, "duplicates": m}`. Limits: at most 100 events per request and 256 KB. Validation rejects unknown types, nicknames over 20 characters, `ts` more than 14 days old or 1 day in the future, and levels outside 1-21. A rejected event gets an entry in `rejected` with a reason, and the app marks it sent so it does not block the queue.
 
 There is no read endpoint in the first release. The app does not restore progress from the server (requirement A13).
 
@@ -234,7 +238,7 @@ The Lambda writes **Embedded Metric Format** log lines, so no `PutMetricData` ca
 | `LevelReached` | `Nickname` | None | `answer.level`. Its maximum is the highest level played. |
 | `LevelsCompleted` | `Nickname` | Count | `level_complete` |
 
-Per-level numbers are **not** CloudWatch metrics. Putting `Level` in the dimensions would create up to 17 times as many billable custom metrics for each child. Per-level accuracy and time per question come from Logs Insights over the structured `answer` log lines instead.
+Per-level numbers are **not** CloudWatch metrics. Putting `Level` in the dimensions would create up to 21 times as many billable custom metrics for each child. Per-level accuracy and time per question come from Logs Insights over the structured `answer` log lines instead.
 
 The metric timestamp is the event time, not upload time, so a tablet that was offline for a week still lands on the right days (CloudWatch accepts up to 14 days in the past, which matches the API's 14-day window).
 
@@ -291,12 +295,12 @@ The dashboard is deployed. Its Logs Insights queries were run against real test 
 
 | Milestone | Scope | Status |
 |-----------|-------|--------|
-| M1 | Level engine for all 17 levels, tests | Done |
+| M1 | Level engine for all 21 levels (17 at first, 4 story levels added 2026-12-03), tests | Done |
 | M2 | CloudFormation, Lambda, dashboard, deploy script, tests | Deployed 2026-12-03 and verified end to end with test events. |
 | M3 | App shell: profiles, level map, play screen, number pad, SQLite, speech, sound | Built. Bundles with Metro. Not run on a device. |
-| M4 | Teaching animations, levels 1-9, and celebration | Built. Lesson content is unit tested. Animation timing not seen on a device. |
+| M4 | Teaching animations, levels 1-13 (as numbered now), and celebration | Built. Lesson content is unit tested. Animation timing not seen on a device. |
 | M5 | Sync: outbox, uploader, backoff, session timing | Built and unit tested against real SQLite. The API accepts the same event format, but the app has not synced from a device yet. |
-| M6 | Teaching animations, levels 10-17 | Built, same caveat as M4. |
+| M6 | Teaching animations, levels 14-21 | Built, same caveat as M4. |
 | M7 | Fire tablet testing and polish | **Not done.** Needs a tablet and an Android toolchain. See `docs/device-test-checklist.md`. |
 
 ## 9. Mapping to requirements

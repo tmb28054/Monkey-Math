@@ -21,14 +21,14 @@ function sample(level: number, seed = 1) {
 }
 
 describe('level table', () => {
-  it('has 17 levels', () => {
+  it('has 21 levels', () => {
     expect(allLevels()).toHaveLength(LEVEL_COUNT);
-    expect(LEVEL_COUNT).toBe(17);
+    expect(LEVEL_COUNT).toBe(21);
   });
 
   it('rejects unknown levels', () => {
     expect(() => generateQuestion(0)).toThrow(RangeError);
-    expect(() => generateQuestion(18)).toThrow(RangeError);
+    expect(() => generateQuestion(22)).toThrow(RangeError);
   });
 
   it('completes a level at 11 correct answers', () => {
@@ -74,9 +74,9 @@ describe('addition and subtraction', () => {
   });
 });
 
-describe('level 7 skip counting', () => {
+describe('level 9 skip counting', () => {
   it('builds five terms by X, X in 2-9, none above 10 * X', () => {
-    const qs = sample(7);
+    const qs = sample(9);
     const steps = new Set<number>();
     for (const q of qs) {
       const [step, start, missing] = q.operands as [number, number, number];
@@ -93,15 +93,15 @@ describe('level 7 skip counting', () => {
   });
 
   it('matches the example style', () => {
-    const q = generateQuestion(7, seededRng(5));
+    const q = generateQuestion(9, seededRng(5));
     expect(q.prompt).toMatch(/^(\d+|__)(, (\d+|__)){4}$/);
     expect(q.spoken).toContain('What number is missing?');
   });
 });
 
 describe('multiplication and division', () => {
-  it('level 8 uses factors 0-9 and includes zero', () => {
-    const qs = sample(8);
+  it('level 10 uses factors 0-9 and includes zero', () => {
+    const qs = sample(10);
     for (const q of qs) {
       const [a, b] = q.operands as [number, number];
       expect(Math.max(a, b)).toBeLessThanOrEqual(9);
@@ -110,8 +110,8 @@ describe('multiplication and division', () => {
     expect(qs.some((q) => q.answer === 0)).toBe(true);
   });
 
-  it('level 9 divides exactly, divisor 1-9, answer 0-9', () => {
-    for (const q of sample(9)) {
+  it('level 11 divides exactly, divisor 1-9, answer 0-9', () => {
+    for (const q of sample(11)) {
       const [dividend, d] = q.operands as [number, number];
       expect(d).toBeGreaterThanOrEqual(1);
       expect(d).toBeLessThanOrEqual(9);
@@ -121,16 +121,16 @@ describe('multiplication and division', () => {
     }
   });
 
-  it('level 12 uses factors 1-20', () => {
-    for (const q of sample(12)) {
+  it('level 16 uses factors 1-20', () => {
+    for (const q of sample(16)) {
       const [a, b] = q.operands as [number, number];
       expect(Math.min(a, b)).toBeGreaterThanOrEqual(1);
       expect(Math.max(a, b)).toBeLessThanOrEqual(20);
     }
   });
 
-  it('level 13 divides exactly with divisor and answer 1-20', () => {
-    for (const q of sample(13)) {
+  it('level 17 divides exactly with divisor and answer 1-20', () => {
+    for (const q of sample(17)) {
       const [dividend, d] = q.operands as [number, number];
       expect(dividend % d).toBe(0);
       expect(d).toBeLessThanOrEqual(20);
@@ -139,8 +139,8 @@ describe('multiplication and division', () => {
     }
   });
 
-  it('level 15 divides exactly, answer up to 50, divisor capped at 20', () => {
-    const qs = sample(15);
+  it('level 19 divides exactly, answer up to 50, divisor capped at 20', () => {
+    const qs = sample(19);
     for (const q of qs) {
       const [dividend, d] = q.operands as [number, number];
       expect(dividend % d).toBe(0);
@@ -151,8 +151,8 @@ describe('multiplication and division', () => {
     expect(qs.some((q) => (q.answer as number) > 20)).toBe(true);
   });
 
-  it('level 16 multiplies up to 50 with one factor capped at 20', () => {
-    const qs = sample(16);
+  it('level 20 multiplies up to 50 with one factor capped at 20', () => {
+    const qs = sample(20);
     for (const q of qs) {
       const [a, b] = q.operands as [number, number];
       expect(Math.max(a, b)).toBeLessThanOrEqual(50);
@@ -162,7 +162,7 @@ describe('multiplication and division', () => {
     expect(qs.some((q) => Math.max(...(q.operands as number[])) > 20)).toBe(true);
   });
 
-  it.each([14, 17])('level %i mixes multiplication and division', (level) => {
+  it.each([18, 21])('level %i mixes multiplication and division', (level) => {
     const ops = new Set(sample(level).map((q) => q.op));
     expect(ops).toEqual(new Set(['mul', 'div']));
   });
@@ -179,8 +179,8 @@ describe('prime decomposition', () => {
   });
 
   it.each([
-    [10, 4, 10],
-    [11, 4, 50],
+    [14, 4, 10],
+    [15, 4, 50],
   ])('level %i draws composites from %i-%i', (level, min, max) => {
     const seen = new Set<number>();
     for (const q of sample(level)) {
@@ -193,13 +193,13 @@ describe('prime decomposition', () => {
       expect(factors.every(isPrime)).toBe(true);
       expect(factors.reduce((x, y) => x * y, 1)).toBe(n);
     }
-    if (level === 10) {
+    if (level === 14) {
       expect(seen).toEqual(new Set([4, 6, 8, 9, 10]));
     }
   });
 
   it('accepts factors in any order and rejects wrong ones', () => {
-    const q = { ...generateQuestion(10, seededRng(1)), answer: [2, 2, 3], operands: [12] };
+    const q = { ...generateQuestion(14, seededRng(1)), answer: [2, 2, 3], operands: [12] };
     expect(checkAnswer(q, [3, 2, 2])).toBe(true);
     expect(checkAnswer(q, [2, 6])).toBe(false);
     expect(checkAnswer(q, [2, 2])).toBe(false);
@@ -228,7 +228,7 @@ describe('answers and spoken text', () => {
 
 describe('QuestionSource', () => {
   it('never repeats the same problem back to back', () => {
-    for (const level of [1, 2, 9, 10]) {
+    for (const level of [1, 2, 7, 11, 13, 14]) {
       const source = new QuestionSource(level, seededRng(level));
       let last = source.next();
       for (let i = 0; i < 300; i += 1) {
@@ -241,7 +241,7 @@ describe('QuestionSource', () => {
   });
 
   it('never gives the same op more than 3 times in a row on mixed levels', () => {
-    for (const level of [3, 6, 14, 17]) {
+    for (const level of [3, 6, 18, 21]) {
       const source = new QuestionSource(level, seededRng(level));
       let run = 0;
       let prev = '';
@@ -256,7 +256,7 @@ describe('QuestionSource', () => {
   });
 
   it('brings a missed problem back after at least 3 other questions', () => {
-    const source = new QuestionSource(8, seededRng(42));
+    const source = new QuestionSource(10, seededRng(42));
     const missed = source.next();
     source.record(missed, false);
     const following = [];
@@ -274,7 +274,7 @@ describe('QuestionSource', () => {
   });
 
   it('replays a missed problem exactly once, with a fresh id', () => {
-    const source = new QuestionSource(12, seededRng(7));
+    const source = new QuestionSource(16, seededRng(7));
     const missed = source.next();
     source.record(missed, false);
     const seen: string[] = [];
@@ -302,7 +302,7 @@ describe('prime tiles', () => {
   });
 
   it('always includes each prime factor of every question', () => {
-    for (const level of [10, 11]) {
+    for (const level of [14, 15]) {
       for (const q of sample(level)) {
         const tiles = primeTiles(q.operands[0] as number);
         for (const f of q.answer as number[]) {

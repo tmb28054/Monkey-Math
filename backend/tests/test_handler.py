@@ -88,8 +88,9 @@ def test_level_complete_marks_progress(
         ({"type": "nope"}, "unknown type"),
         ({"ts": 1}, "ts is too old"),
         ({"ts": int(time.time() * 1000) + 10 * 86_400_000}, "ts is in the future"),
-        ({"level": 18}, "level must be 1-17"),
-        ({"level": True}, "level must be 1-17"),
+        ({"level": 22}, "level must be 1-21"),
+        ({"level": 0}, "level must be 1-21"),
+        ({"level": True}, "level must be 1-21"),
         ({"correct": "yes"}, "correct must be a boolean"),
         ({"ms": -1}, "ms must be 0-600000"),
         ({"key": ""}, "key must be 1-40 characters"),
@@ -202,3 +203,12 @@ def test_unexpected_dynamo_error_propagates(
     table.delete()
     with pytest.raises(handler.ClientError):
         handler.lambda_handler(api_event([make_event()]), None)
+
+
+def test_highest_level_is_accepted(
+    table: Any, make_event: MakeEvent, api_event: MakeApi
+) -> None:
+    events = [make_event(level=21), make_event("level_complete", level=21)]
+    body = _body(handler.lambda_handler(api_event(events), None))
+    assert body["accepted"] == 2
+    assert _item(table, "L#21")["completed"] is True

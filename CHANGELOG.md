@@ -8,9 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Four story levels with 50 templates each: addition stories (level 7), subtraction stories (8), multiplication stories (12) and division stories (13). Stories use numbers 1-9 and invented animal characters, are read aloud, and highlight their numbers. A missed story re-reads the story, shows the sum, then plays the matching banana or counting lesson.
 - 70 more praise lines for correct answers (82 in total), so praise repeats less often.
 
 ### Changed
+- Levels renumbered from 17 to 21: counting by X is now level 9, multiplication and division 0-9 are 10 and 11, prime factors are 14 and 15, and the larger multiplication and division levels are 16-21.
+- The API accepts levels 1-21.
 - `npm run android` now builds and installs the native app (`expo run:android`) instead of opening Expo Go.
 - Android Studio's `.idea/` folder is git-ignored.
 
