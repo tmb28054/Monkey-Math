@@ -166,6 +166,8 @@ Each answer and its level-progress change are written in one SQLite transaction.
 
 ## 7. Testing strategy
 
+Coverage must be 100% (statements, branches, functions, lines) for all `.ts` files in `app/src` and for `scripts/`. Jest and pytest fail below that. The rule is in `.kiro/steering/coverage.md`. React components (`.tsx`) are not measured yet.
+
 | Layer | Approach |
 |-------|----------|
 | Level engine | Jest. Property tests: every generated question is inside the level's range, subtraction is never negative, division is exact, no immediate repeats, prime factor lists multiply back to the number. |

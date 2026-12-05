@@ -5,8 +5,9 @@ function eq(text: string, say: string, lines: string[]): Frame {
   return { text, say, visual: { kind: 'equation', lines } };
 }
 
+/** Only called for composite numbers, which always have a prime factor. */
 function smallestPrimeFactor(n: number): number {
-  return (primeFactors(n)[0] as number) ?? n;
+  return primeFactors(n)[0] as number;
 }
 
 function treeNode(value: number): TreeNode {
@@ -15,6 +16,10 @@ function treeNode(value: number): TreeNode {
 
 /** Levels 10 and 11: split a number into two factors until only primes are left. */
 export function primeTree(n: number): Lesson {
+  if (!Number.isInteger(n) || n < 2) {
+    // 1 has no prime factors, and splitting it would never end.
+    throw new RangeError(`primeTree needs a whole number of at least 2, got ${n}`);
+  }
   const frames: Lesson = [];
   let row: TreeNode[] = [treeNode(n)];
   const rows: TreeNode[][] = [row];
@@ -97,7 +102,9 @@ function halveDoubleSteps(a: number, b: number): Array<[number, number]> | null 
     }
     steps.push([x, y]);
   }
-  return endsWithZero(x) || endsWithZero(y) ? steps : null;
+  // A ten can only appear after the first step (doubling an odd multiple of 5),
+  // so five steps without one means halving and doubling will not help.
+  return null;
 }
 
 /** Add `small` to itself `times` times, showing the running total. */

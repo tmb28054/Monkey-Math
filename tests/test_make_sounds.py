@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import runpy
+import sys
 import wave
 from pathlib import Path
 
@@ -45,3 +47,11 @@ def test_unknown_note_raises() -> None:
 def test_sounds_are_short() -> None:
     for notes in make_sounds.SOUNDS.values():
         assert sum(seconds for _, seconds in notes) < 1.5
+
+
+def test_runs_as_a_script(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, "argv", ["make_sounds.py", str(tmp_path)])
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_path(make_sounds.__file__, run_name="__main__")
+    assert exit_info.value.code == 0
+    assert (tmp_path / "tap.wav").exists()

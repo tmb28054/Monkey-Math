@@ -19,7 +19,7 @@ test = [
 pythonpath = ["scripts"]
 testpaths = ["tests"]
 markers = ["smoke: fast happy-path checks with no external dependencies"]
-addopts = "--cov=build_apk --cov=make_sounds --cov-report=term-missing --cov-fail-under=80"
+addopts = "--cov=build_apk --cov=make_sounds --cov-report=term-missing --cov-branch --cov-fail-under=100"
 
 [tool.pylint.main]
 init-hook = "import sys; sys.path[:0] = ['scripts']"

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Project rule: 100% test coverage (`.kiro/steering/coverage.md`). Jest and pytest now fail below 100% statements, branches, functions and lines. New tests cover the speech, sound, database and services wrappers with mocked Expo modules. React components (`.tsx`) are not measured yet.
 - Privacy policy (`docs/privacy-policy.md`), also shown in the app under Settings, Privacy. A test keeps the two copies the same. Contact: topaz@topazhome.net.
 - Four story levels with 50 templates each: addition stories (level 7), subtraction stories (8), multiplication stories (12) and division stories (13). Stories use numbers 1-9 and invented animal characters, are read aloud, and highlight their numbers. A missed story re-reads the story, shows the sum, then plays the matching banana or counting lesson.
 - 70 more praise lines for correct answers (82 in total), so praise repeats less often.
@@ -16,7 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The AWS backend (`backend/`, `scripts/deploy.py`) and its deployed resources: stack, DynamoDB table with all uploaded data, artifacts bucket, dashboard and alarms.
 - Cloud reporting. The app no longer uploads anything: the upload queue, session tracking, sync, API config and the network library are gone, and Android's internet and network-state permissions are blocked. Data left by 0.1.0 (the upload queue and install id) is deleted on first start.
 
+### Fixed
+- `primeTree` would loop forever for 1. It now throws for numbers below 2. The app never asked for it.
+
 ### Changed
+- Removed two branches that could never run (in the halve-and-double lesson and in answer recording) and an unused `deleteKv`.
 - Python build-script tests moved to `tests/`, with a root `pyproject.toml`.
 - The repository moved from GitGateway to GitHub (`tmb28054/Monkey-Math`).
 - Removing a monkey now deletes it and its progress from the tablet instead of hiding it.

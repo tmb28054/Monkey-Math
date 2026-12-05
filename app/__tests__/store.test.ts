@@ -199,3 +199,13 @@ describe('level progress', () => {
     expect(level1).toMatchObject({ correctCount: 10, answers: 10, completed: false });
   });
 });
+
+describe('settings', () => {
+  it('saves and replaces settings', async () => {
+    const h = await harness();
+    expect(await h.store.getKv('sfx_on')).toBeNull();
+    await h.store.setKv('sfx_on', '0');
+    await h.store.setKv('sfx_on', '1');
+    expect(await h.store.getKv('sfx_on')).toBe('1');
+  });
+});

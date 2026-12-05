@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import runpy
+import sys
 from pathlib import Path
 from subprocess import CompletedProcess
 from typing import Any
@@ -105,6 +107,16 @@ def test_main_install_flag(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> N
     assert installed == [apk]
 
 
+def test_main_builds_without_installing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    installed: list[Path] = []
+    monkeypatch.setattr(build_apk, "build", lambda: tmp_path / "a.apk")
+    monkeypatch.setattr(build_apk, "install", installed.append)
+    assert build_apk.main([]) == 0
+    assert not installed
+
+
 def test_run_uses_subprocess(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(
         build_apk.subprocess,
@@ -112,3 +124,14 @@ def test_run_uses_subprocess(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) ->
         lambda *_a, **_k: CompletedProcess([], 0),
     )
     build_apk.run(["anything"], tmp_path)
+
+
+def test_runs_as_a_script(monkeypatch: pytest.MonkeyPatch) -> None:
+    # An empty PATH and no SDK make the script stop at the toolchain check.
+    monkeypatch.setenv("PATH", "")
+    monkeypatch.delenv("ANDROID_HOME", raising=False)
+    monkeypatch.delenv("ANDROID_SDK_ROOT", raising=False)
+    monkeypatch.setattr(sys, "argv", ["build_apk.py"])
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_path(build_apk.__file__, run_name="__main__")
+    assert exit_info.value.code == 1

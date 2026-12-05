@@ -70,10 +70,6 @@ export class Store {
     );
   }
 
-  async deleteKv(key: string): Promise<void> {
-    await this.db.run('DELETE FROM kv WHERE key = ?', [key]);
-  }
-
   // ---- profiles ----------------------------------------------------------
 
   async listProfiles(): Promise<Profile[]> {
@@ -151,13 +147,14 @@ export class Store {
            answers = answers + 1`,
         [profileId, question.level, correct ? 1 : 0],
       );
-      const [row] = await this.db.all<LevelRow>(
+      // The row always exists here: it was just inserted or updated above.
+      const [row] = (await this.db.all<LevelRow>(
         'SELECT level, correct_count, answers, completed FROM level_progress WHERE profile_id = ? AND level = ?',
         [profileId, question.level],
-      );
-      const correctCount = row?.correct_count ?? 0;
+      )) as [LevelRow];
+      const correctCount = row.correct_count;
       let completedNow = false;
-      if (row && row.completed === 0 && correctCount >= REQUIRED_CORRECT) {
+      if (row.completed === 0 && correctCount >= REQUIRED_CORRECT) {
         completedNow = true;
         await this.db.run(
           'UPDATE level_progress SET completed = 1, completed_at = ? WHERE profile_id = ? AND level = ?',
