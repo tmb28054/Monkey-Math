@@ -5,7 +5,7 @@ import { speak } from '../audio/speech';
 import { Profile, MAX_NICKNAME } from '../store/store';
 import { Monkey } from './art';
 import { AVATARS, avatarById } from './avatars';
-import { Button } from './Button';
+import { Button, pressScale } from './Button';
 import { colors, radius } from './theme';
 
 interface Props {
@@ -117,7 +117,7 @@ export function ProfilesScreen({ profiles, onPick, onCreate, onDelete, onOpenSet
               }}
               onLongPress={() => confirmDelete(p)}
               delayLongPress={1200}
-              style={({ pressed }) => [styles.tile, pressed && { transform: [{ scale: 0.96 }] }]}
+              style={({ pressed }) => [styles.tile, { transform: [{ scale: pressScale(pressed) }] }]}
             >
               <Monkey avatar={avatarById(p.avatar)} size={120} />
               <Text style={styles.tileName} numberOfLines={1}>

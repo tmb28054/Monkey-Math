@@ -40,7 +40,7 @@ See [docs/building.md](docs/building.md) for details and [docs/user-guide.md](do
 ## Running tests
 
 ```bash
-cd app && npm test && npx tsc --noEmit
+cd app && npm test                     # type check + all app tests, 100% coverage
 python -m pytest                       # coverage must be 100% (see .kiro/steering/coverage.md)
 pylint scripts/*.py tests/*.py && bandit -r scripts
 ```

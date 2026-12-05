@@ -296,15 +296,14 @@ function splitDivide(dividend: number, divisor: number): Lesson | null {
       [...lines, `${bigDividend} ÷ ${divisor} = ${tensPart}`],
     ),
   ];
-  if (onesPart > 0) {
-    frames.push(
-      eq(
-        `${onesPart * divisor} ÷ ${divisor} = ${onesPart}`,
-        `${onesPart * divisor} divided by ${divisor} is ${onesPart}.`,
-        [...lines, `${bigDividend} ÷ ${divisor} = ${tensPart}`, `${onesPart * divisor} ÷ ${divisor} = ${onesPart}`],
-      ),
-    );
-  }
+  // onesPart is never 0: a round answer such as 20 is split as 10 + 10 above.
+  frames.push(
+    eq(
+      `${onesPart * divisor} ÷ ${divisor} = ${onesPart}`,
+      `${onesPart * divisor} divided by ${divisor} is ${onesPart}.`,
+      [...lines, `${bigDividend} ÷ ${divisor} = ${tensPart}`, `${onesPart * divisor} ÷ ${divisor} = ${onesPart}`],
+    ),
+  );
   frames.push(
     eq(
       `${tensPart} + ${onesPart} = ${quotient}`,

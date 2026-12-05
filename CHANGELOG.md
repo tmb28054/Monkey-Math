@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Project rule: 100% test coverage (`.kiro/steering/coverage.md`). Jest and pytest now fail below 100% statements, branches, functions and lines. New tests cover the speech, sound, database and services wrappers with mocked Expo modules. React components (`.tsx`) are not measured yet.
+- Project rule: 100% test coverage (`.kiro/steering/coverage.md`). Jest and pytest fail below 100% statements, branches, functions and lines. New tests cover the speech, sound, database and services wrappers with mocked Expo modules.
+- Component tests for every screen and `App.tsx` (jest-expo and React Native Testing Library), so screens are now inside the 100% rule. 273 app tests in total.
 - Privacy policy (`docs/privacy-policy.md`), also shown in the app under Settings, Privacy. A test keeps the two copies the same. Contact: topaz@topazhome.net.
 - Four story levels with 50 templates each: addition stories (level 7), subtraction stories (8), multiplication stories (12) and division stories (13). Stories use numbers 1-9 and invented animal characters, are read aloud, and highlight their numbers. A missed story re-reads the story, shows the sum, then plays the matching banana or counting lesson.
 - 70 more praise lines for correct answers (82 in total), so praise repeats less often.
@@ -21,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `primeTree` would loop forever for 1. It now throws for numbers below 2. The app never asked for it.
 
 ### Changed
+- `App.tsx` is split into start-up and the main app, and the current profile is kept in the screen state, which removed checks that could never fail.
+- An unexpected error while adding a monkey now shows "Something went wrong. Please try again." instead of crashing.
+- App tests compile with Babel instead of ts-jest; `npm test` runs `tsc --noEmit` first.
 - Removed two branches that could never run (in the halve-and-double lesson and in answer recording) and an unused `deleteKv`.
 - Python build-script tests moved to `tests/`, with a root `pyproject.toml`.
 - The repository moved from GitGateway to GitHub (`tmb28054/Monkey-Math`).

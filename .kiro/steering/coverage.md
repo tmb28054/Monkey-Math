@@ -16,5 +16,9 @@ This project requires **100% test coverage**: statements, branches, functions an
 
 ## Scope
 
-- Counted now: every `.ts` file under `app/src`, and every script in `scripts/`.
-- **Known gap:** the React Native screens and components (`app/src/ui/*.tsx`) and `app/App.tsx` are not yet measured. They need a component-test setup (jest-expo and React Native Testing Library). Until that exists, keep logic out of `.tsx` files: put it in a `.ts` module and test it there. When the setup is added, include `**/*.tsx` in `collectCoverageFrom` and bring them to 100%.
+- Counted: every `.ts` and `.tsx` file under `app/src`, `app/App.tsx`, and every script in `scripts/`.
+- App tests run as two Jest projects (`app/jest.config.js`), and their coverage is merged:
+  - `logic`: `app/__tests__/*.test.ts` in Node.
+  - `ui`: `app/__tests__/ui/*.test.tsx`, rendered with jest-expo and React Native Testing Library.
+- Both projects compile with Babel so coverage lines up. `npm test` runs `tsc --noEmit` first because Babel does not check types.
+- Component tests use fakes from `app/__tests__/ui/setup.ts`: speech finishes at once, audio and crypto are stubbed, safe areas use the library's mock, and Reanimated is replaced by `reanimatedFake.ts` (Reanimated 4 cannot run under Jest). When a component uses a new Reanimated API, add it to the fake.

@@ -39,7 +39,7 @@ Open it in Expo Go on an Android phone, or in an emulator. Text-to-speech and so
 ## Tests and checks
 
 ```bash
-cd app && npm test && npx tsc --noEmit         # app tests, coverage must be 100%
+cd app && npm test                             # type check, then logic and screen tests; coverage must be 100%
 python -m pytest                               # build scripts, coverage must be 100%
 pylint scripts/*.py tests/*.py && bandit -r scripts
 cd app && CI=1 npx expo export --platform android --output-dir ../trash/export   # bundle check

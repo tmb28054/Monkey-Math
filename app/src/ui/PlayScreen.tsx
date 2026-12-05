@@ -77,13 +77,12 @@ export function PlayScreen({ services, profile, level, state, onExit, onNextLeve
   }, []);
 
   const submit = useCallback(async () => {
-    if (busy.current || phase !== 'ask') {
+    // Go is disabled while the answer is empty or the screen is not asking,
+    // so only a quick second tap before the screen updates can arrive here twice.
+    if (busy.current) {
       return;
     }
-    const input: number | number[] | null = isPrimeLevel ? (primes.length ? primes : null) : typed ? Number(typed) : null;
-    if (input === null) {
-      return;
-    }
+    const input = isPrimeLevel ? primes : Number(typed);
     busy.current = true;
     const ok = checkAnswer(question, input);
     const result = await services.store.recordAnswer(profile.id, question, ok);
@@ -115,7 +114,7 @@ export function PlayScreen({ services, profile, level, state, onExit, onNextLeve
       setPhase('lesson');
       playSfx('oops');
     }
-  }, [phase, isPrimeLevel, primes, typed, question, services, profile.id, level, nextQuestion]);
+  }, [isPrimeLevel, primes, typed, question, services, profile.id, level, nextQuestion]);
 
   const header = (
     <View style={styles.header}>

@@ -3,40 +3,51 @@
  * are replaced with fakes, so these run in Node.
  */
 
-const speechCalls: Array<{ text: string; options: Record<string, () => void> }> = [];
-const speechMock = {
-  speak: jest.fn((text: string, options: Record<string, () => void>) => {
-    speechCalls.push({ text, options });
-  }),
-  stop: jest.fn(),
-};
-jest.mock('expo-speech', () => speechMock);
-
-const player = { seekTo: jest.fn(), play: jest.fn() };
-const createAudioPlayer = jest.fn((_source: unknown) => player);
-jest.mock('expo-audio', () => ({ createAudioPlayer: (s: unknown) => createAudioPlayer(s) }));
-
-const fakeSqlite = {
-  execAsync: jest.fn(async (_sql: string) => undefined),
-  runAsync: jest.fn(async (_sql: string, _params: unknown[]) => undefined),
-  getAllAsync: jest.fn(async (_sql: string, _params: unknown[]) => [{ value: 'x' }]),
-  withTransactionAsync: jest.fn(async (fn: () => Promise<void>) => fn()),
-};
-const openDatabaseAsync = jest.fn(async (_name: string) => fakeSqlite);
-jest.mock('expo-sqlite', () => ({ openDatabaseAsync: (n: string) => openDatabaseAsync(n) }));
-
+// jest.mock calls are hoisted above everything, so each factory builds its own fakes.
+jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
+jest.mock('expo-audio', () => {
+  const player = { seekTo: jest.fn(), play: jest.fn() };
+  return { createAudioPlayer: jest.fn(() => player), player };
+});
+jest.mock('expo-sqlite', () => {
+  const db = {
+    execAsync: jest.fn(async (_sql: string) => undefined),
+    runAsync: jest.fn(async (_sql: string, _params: unknown[]) => undefined),
+    getAllAsync: jest.fn(async (_sql: string, _params: unknown[]): Promise<unknown[]> => [{ value: 'x' }]),
+    withTransactionAsync: jest.fn(async (fn: () => Promise<void>) => fn()),
+  };
+  return { openDatabaseAsync: jest.fn(async (_name: string) => db), db };
+});
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-1' }));
 
+import * as ExpoAudio from 'expo-audio';
+import * as ExpoSqlite from 'expo-sqlite';
+import * as ExpoSpeech from 'expo-speech';
 import { playSfx, setSfxEnabled } from '../src/audio/sfx';
 import { setSpeechEnabled, speak, speechFailed, stopSpeaking } from '../src/audio/speech';
-import { createServices, newId } from '../src/services';
+import { createServices, errorMessage, newId, startApp } from '../src/services';
 import { openExpoDb } from '../src/store/expoDb';
 import { AVATARS, avatarById } from '../src/ui/avatars';
 import { colors, fonts, radius } from '../src/ui/theme';
 
+const speechMock = jest.mocked(ExpoSpeech);
+const speechCalls: Array<{ text: string; options: Record<string, () => void> }> = [];
+const createAudioPlayer = jest.mocked(ExpoAudio.createAudioPlayer);
+const player = (ExpoAudio as unknown as { player: { seekTo: jest.Mock; play: jest.Mock } }).player;
+const openDatabaseAsync = jest.mocked(ExpoSqlite.openDatabaseAsync);
+const fakeSqlite = (ExpoSqlite as unknown as { db: Record<string, jest.Mock> }).db as {
+  execAsync: jest.Mock;
+  runAsync: jest.Mock;
+  getAllAsync: jest.Mock;
+  withTransactionAsync: jest.Mock;
+};
+
 beforeEach(() => {
   jest.clearAllMocks();
   speechCalls.length = 0;
+  speechMock.speak.mockImplementation((text, options) => {
+    speechCalls.push({ text, options: options as unknown as Record<string, () => void> });
+  });
   setSpeechEnabled(true);
   setSfxEnabled(true);
 });
@@ -174,6 +185,36 @@ describe('services', () => {
     expect(created.id).toBe('uuid-1');
     expect(created.createdAt).toBeGreaterThan(1_700_000_000_000);
     expect(services.rng.next()).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('startApp', () => {
+  it('applies saved settings and loads profiles', async () => {
+    fakeSqlite.getAllAsync
+      .mockResolvedValueOnce([{ value: '0' }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ id: 'p', nickname: 'Bobo', avatar: 'monkey-1', created_at: 5 }]);
+    const startup = await startApp();
+    expect(startup.sfxOn).toBe(false);
+    expect(startup.speechOn).toBe(true);
+    expect(startup.profiles).toEqual([{ id: 'p', nickname: 'Bobo', avatar: 'monkey-1', createdAt: 5 }]);
+    playSfx('tap');
+    expect(player.play).not.toHaveBeenCalled();
+  });
+
+  it('turns speech off when saved that way', async () => {
+    fakeSqlite.getAllAsync
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ value: '0' }])
+      .mockResolvedValueOnce([]);
+    const startup = await startApp();
+    expect([startup.sfxOn, startup.speechOn]).toEqual([true, false]);
+    expect(speechMock.stop).toHaveBeenCalled();
+  });
+
+  it('turns thrown values into messages', () => {
+    expect(errorMessage(new Error('boom'))).toBe('boom');
+    expect(errorMessage('plain')).toBe('plain');
   });
 });
 

@@ -166,7 +166,7 @@ Each answer and its level-progress change are written in one SQLite transaction.
 
 ## 7. Testing strategy
 
-Coverage must be 100% (statements, branches, functions, lines) for all `.ts` files in `app/src` and for `scripts/`. Jest and pytest fail below that. The rule is in `.kiro/steering/coverage.md`. React components (`.tsx`) are not measured yet.
+Coverage must be 100% (statements, branches, functions, lines) for all app code, including screens and `App.tsx`, and for `scripts/`. Jest and pytest fail below that. The rule is in `.kiro/steering/coverage.md`. Screens are tested with jest-expo and React Native Testing Library, with fakes for speech, audio and Reanimated.
 
 | Layer | Approach |
 |-------|----------|
@@ -175,6 +175,7 @@ Coverage must be 100% (statements, branches, functions, lines) for all `.ts` fil
 | Spoken text | Jest. No math symbols in `spoken`. |
 | Stories | Jest. 50 templates per op, every template renders for every number, singular and plural nouns are right. |
 | Store | Jest with a real in-memory SQLite: progress, atomic answers, profile deletion, cleanup of 0.1.0 data. |
+| Screens | jest-expo and React Native Testing Library: every screen and `App`, including answering, lessons, level completion, profiles, settings, the privacy page and start-up failure. |
 | Offline and privacy | Jest. Network permissions blocked, no network library or calls, policy in the app matches `privacy-policy.md`. |
 | Scripts | pytest, pylint and bandit for `scripts/`. |
 | On-device | Manual checklist on a Fire HD tablet: both orientations, no-network play, speech, animation speed. |

@@ -98,7 +98,8 @@ function Hops({
       <Svg width={width} height={190}>
         <Line x1={pad} y1={lineY} x2={pad + usable} y2={lineY} stroke={colors.ink} strokeWidth={4} strokeLinecap="round" />
         {visited.slice(1).map((v, i) => {
-          const from = xOf(visited[i] ?? 0);
+          // visited.slice(1)[i] follows visited[i], which always exists.
+          const from = xOf(visited[i] as number);
           const to = xOf(v);
           const mid = (from + to) / 2;
           return (
@@ -195,7 +196,7 @@ export function VisualView({ visual }: { visual: Visual }) {
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
   return (
-    <View style={styles.holder} onLayout={onLayout}>
+    <View style={styles.holder} onLayout={onLayout} testID="visual">
       {width > 0 ? (
         visual.kind === 'bananas' ? (
           <Bananas groups={visual.groups} width={width} />

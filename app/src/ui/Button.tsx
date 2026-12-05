@@ -22,6 +22,11 @@ const BG = {
   plain: colors.card,
 } as const;
 
+/** Buttons shrink a little while a finger is on them. */
+export function pressScale(pressed: boolean): number {
+  return pressed ? 0.96 : 1;
+}
+
 /** A large, easy-to-hit button (at least 56 dp tall). */
 export function Button({
   label,
@@ -48,7 +53,7 @@ export function Button({
       onLongPress={onLongPress}
       style={({ pressed }) => [
         styles.base,
-        { backgroundColor: BG[tone], opacity: disabled ? 0.45 : 1, transform: [{ scale: pressed ? 0.96 : 1 }] },
+        { backgroundColor: BG[tone], opacity: disabled ? 0.45 : 1, transform: [{ scale: pressScale(pressed) }] },
         style,
       ]}
     >

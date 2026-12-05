@@ -68,7 +68,7 @@ interface TilesProps {
   disabled?: boolean;
 }
 
-/** Levels 10 and 11: tap prime tiles to build the factor list, then Go. */
+/** Levels 14 and 15: tap prime tiles to build the factor list, then Go. */
 export function PrimeTiles({ n, chosen, onChange, onSubmit, disabled = false }: TilesProps) {
   return (
     <View style={styles.tiles}>
