@@ -12,7 +12,7 @@ the console's limits at the time of writing; the console shows a counter.
 | Category | Education → Math (also suitable: Kids → Learning) |
 | Package name | `net.botthouse.monkeymath` |
 | Contact email | topaz@topazhome.net |
-| Privacy policy URL | *To decide: see "Privacy policy URL" below.* |
+| Privacy policy URL | https://github.com/tmb28054/Monkey-Math/blob/main/docs/privacy-policy.md |
 
 ## Short description
 
@@ -60,7 +60,7 @@ the console's limits at the time of writing; the console shows a counter.
 
 ## Release notes (first release)
 
-> First release of Monkey Math: 21 levels from adding to 10 up to dividing to 50, story problems, read-aloud questions, and banana lessons that show how each problem works.
+> Monkey Math 1.0: 21 levels from adding to 10 up to dividing to 50, story problems, read-aloud questions, and banana lessons that show how each problem works.
 
 ## Content rating questionnaire
 
@@ -88,7 +88,7 @@ sexual content). Then:
 |-------|------|--------|
 | Small icon 114 × 114 PNG | `docs/store/icon-114.png` | Ready |
 | Large icon 512 × 512 PNG | `docs/store/icon-512.png` | Ready |
-| Screenshots (at least 3, e.g. 1280 × 800 or 800 × 1280) | `docs/store/screenshots/` | **To do**: take on a Fire tablet or the `FireTablet` emulator. Suggested: profile picker, a level 1 question, a banana lesson, a story question, the level map. |
+| Screenshots, 800 × 1280 portrait | `docs/store/screenshots/1-…png` to `8-…png` | Ready: taken from the 1.0.0 release build on the Fire tablet emulator at Fire HD 8 density. |
 | Promotional image 1024 × 500 (optional) | – | Optional |
 
 ## Upload
@@ -99,10 +99,5 @@ code; the build script uses the commit count, so build from a newer commit.
 
 ## Privacy policy URL
 
-Amazon needs a public web address for `docs/privacy-policy.md`. The GitHub repo is
-private, so it cannot be linked as it is. Options:
-
-1. Make the GitHub repo public and use
-   `https://github.com/tmb28054/Monkey-Math/blob/main/docs/privacy-policy.md`, or turn on
-   GitHub Pages for the `docs/` folder.
-2. Publish the same text on another site you own, such as a page on topazhome.net.
+The repo is public, so the policy is linked straight from GitHub:
+https://github.com/tmb28054/Monkey-Math/blob/main/docs/privacy-policy.md

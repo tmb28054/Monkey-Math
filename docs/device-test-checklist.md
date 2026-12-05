@@ -1,5 +1,7 @@
 # Fire tablet test checklist (M7)
 
+> **Emulator run, 2026-12-05 (1.0.0 release build, Fire HD 8 size and density):** profiles, level map, questions, praise, banana and story lessons, and level completion all worked; one profile finished levels 1-6 (66 right answers). The lesson monkey looked cross and was fixed. Speech, sound and speed still need a real Fire tablet, and landscape was not checked.
+
 This part needs a real tablet. It has not been run. Tick each item and note the tablet model and Fire OS version.
 
 ## Install and start

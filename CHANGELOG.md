@@ -18,7 +18,8 @@ Major version: the parent dashboard and all cloud reporting were removed. The ap
 ### Added
 - Release signing for the Amazon Appstore: `scripts/release_key.py` creates an upload key outside the repo (`~/.monkeymath/`), `scripts/build_apk.py --release` builds a signed AAB and APK, and `app/plugins/withReleaseSigning.js` adds the signing to the generated Android project. The version code is the commit count.
 - App icon, adaptive icon, splash and Appstore icons (`docs/store/`) drawn from the app's monkey by `scripts/make_icons.py`.
-- Appstore listing text, content rating answers and upload steps (`docs/store-listing.md`).
+- Appstore listing text, content rating answers and upload steps (`docs/store-listing.md`), and eight screenshots from the Fire tablet emulator (`docs/store/screenshots/`).
+- Project facts rule (`.kiro/steering/project.md`): the repo is public, where the privacy policy is published, and how releases are numbered.
 - Project rule: 100% test coverage (`.kiro/steering/coverage.md`). Jest and pytest fail below 100% statements, branches, functions and lines. New tests cover the speech, sound, database and services wrappers with mocked Expo modules.
 - Component tests for every screen and `App.tsx` (jest-expo and React Native Testing Library), so screens are now inside the 100% rule. 273 app tests in total.
 - Privacy policy (`docs/privacy-policy.md`), also shown in the app under Settings, Privacy. A test keeps the two copies the same. Contact: topaz@topazhome.net.
