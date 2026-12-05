@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `npm run android` now builds and installs the native app (`expo run:android`) instead of opening Expo Go.
+- Android Studio's `.idea/` folder is git-ignored.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added
