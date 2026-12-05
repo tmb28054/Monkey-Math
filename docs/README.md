@@ -1,7 +1,7 @@
 # Monkey Math Documentation
 
 - [Requirements](requirements.md): decisions, assumptions, functional and non-functional requirements, level definitions.
-- [Design](design.md): architecture, app and backend design, metrics, test strategy, delivery status.
+- [Design](design.md): architecture, app design, test strategy, delivery status.
 - [Building](building.md): build the APK, install it, run tests.
 - [Privacy policy](privacy-policy.md): the policy shown in the app and needed for the Amazon Appstore.
 - [User guide](user-guide.md): for children and grown-ups.

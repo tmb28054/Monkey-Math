@@ -5,8 +5,6 @@ dist/
 build/
 android/
 ios/
-app/src/config/generated.ts
-.aws-sam/
 __pycache__/
 *.pyc
 .venv/

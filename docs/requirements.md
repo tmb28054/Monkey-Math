@@ -10,14 +10,14 @@ The first users are the owner's foster children. Publishing to the Amazon Appsto
 
 ## 2. Decisions from the planning discussion
 
-On 2026-12-05 cloud reporting was removed: the app keeps everything on the tablet and does not use the internet (option A for the Amazon Appstore). FR-26 to FR-33 and the AWS decisions below (rows 2, 5, 17-20) no longer apply. The privacy policy is `docs/privacy-policy.md`.
+On 2026-12-05 cloud reporting was removed: the app keeps everything on the tablet and does not use the internet (option A for the Amazon Appstore). The AWS resources were deleted. FR-26 to FR-28 and FR-30 to FR-33 and the reporting decisions below (rows 5, 17-20) no longer apply. The privacy policy is `docs/privacy-policy.md`.
 
 On 2026-12-03 the level list grew from 17 to 21 levels by adding four story levels (7, 8, 12, 13). No tablet had saved progress yet, so no migration was needed.
 
 | # | Topic | Decision |
 |---|-------|----------|
 | 1 | Platform | Fire OS tablets (Android). Sideloaded APK first. Appstore later, maybe. |
-| 2 | Offline | Fully playable offline. Progress and metrics upload when the device is online. |
+| 2 | Offline | Fully playable offline. Since 2026-12-05 the app never goes online. |
 | 3 | Orientation | Portrait and landscape. |
 | 4 | Profiles | Profiles live on the device. A child taps a monkey avatar. No login and no parent PIN. |
 | 5 | API auth | A per-install API key. No identity provider. |
@@ -35,8 +35,8 @@ On 2026-12-03 the level list grew from 17 to 21 levels by adding four story leve
 | 17 | Backend | API Gateway, Lambda, DynamoDB, CloudFormation. |
 | 18 | Dashboard | CloudWatch Dashboard. |
 | 19 | Metrics | Per-user session time, daily time, success rate, per-level accuracy, average time per question, most-missed problems. |
-| 20 | AWS | Account 711387107691, us-east-1. |
-| 21 | Repo | GitGateway at git.botthouse.net. |
+| 20 | AWS | Removed 2026-12-05. |
+| 21 | Repo | GitHub: `tmb28054/Monkey-Math` (moved from GitGateway on 2026-12-05). |
 
 ## 3. Assumptions to confirm
 
@@ -53,13 +53,13 @@ These were not fully answered. The design uses these defaults until you say othe
 - **A9. Level 19-20 size.** Confirmed. In levels 19 and 20 (and the 1-50 mix in level 21), one factor (or the divisor) is capped at 20 and the other goes up to 50. Products reach at most 1000. Number entry allows up to 4 digits.
 - **A10. Completion counting.** Only correct answers count toward the 11. Wrong answers do not reset progress (see 5.2).
 - **A11. Retry.** After a wrong answer the lesson plays, then the next problem appears. The missed problem may come back later in the same level.
-- **A12. AWS profile.** Confirmed. Deployments use the `botthouse` AWS CLI profile, us-east-1.
+- **A12. AWS.** No longer applies; the backend was removed on 2026-12-05.
 - **A13. Reinstall.** Confirmed. If the app is reinstalled, profiles and progress start fresh at level 1. There is no recovery code and no progress download.
 
 ## 4. Users
 
 - **Child (primary).** Ages roughly 5 to 12. May not read well. Uses the app alone.
-- **Adult (secondary).** Reads the CloudWatch dashboard. Does not use the app UI.
+- **Adult (secondary).** Sets up profiles, manages settings. There is no dashboard since 2026-12-05.
 
 ## 5. Functional requirements
 
@@ -184,7 +184,7 @@ Story levels (7, 8, 12, 13) use 1-9 instead of 0-9, because a zero reads oddly i
 - NFR-4. The app contains no ads, no external links the child can follow, and no in-app purchases.
 - NFR-5. The app stores only a nickname and an avatar choice for each child. It collects no device identifiers beyond a random install ID.
 - NFR-6. All network traffic uses HTTPS.
-- NFR-7. The backend costs next to nothing at small scale (pay-per-request services only).
+- NFR-7. No running costs: there is no backend.
 - NFR-8. Question generation and level rules are plain code with unit tests.
 - NFR-9. Changes follow the global project standards: git, changelog, README, docs, MIT license, Python for scripts.
 

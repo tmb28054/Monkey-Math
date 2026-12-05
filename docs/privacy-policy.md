@@ -34,4 +34,4 @@ If this policy changes, the new version will be included in an app update and po
 
 ## Contact
 
-Monkey Math is made by Topaz Bott. Questions about this policy: [CONTACT EMAIL]
+Monkey Math is made by Topaz Bott. Questions about this policy: topaz@topazhome.net

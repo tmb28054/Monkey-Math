@@ -6,13 +6,9 @@ Python tools use the virtual environment at `/Users/topazb/python/py314/`:
 
 ```bash
 source /Users/topazb/python/py314/bin/activate
-pip install -e "backend[test]"
+pip install -e ".[test]"
 cd app && npm install
 ```
-
-## Backend (no longer used)
-
-Since 2026-12-05 the app keeps everything on the tablet and does not use the internet. The `backend/` folder and `scripts/deploy.py` belong to the reporting in version 0.1.0 and are not part of the app build.
 
 ## Build the Fire tablet APK
 
@@ -44,9 +40,7 @@ Open it in Expo Go on an Android phone, or in an emulator. Text-to-speech and so
 
 ```bash
 cd app && npm test && npx tsc --noEmit         # app logic, 144 tests
-cd backend && python -m pytest                 # backend and scripts, coverage 99%
-cd backend && pylint src/*.py ../scripts/*.py tests/*.py
-cd backend && bandit -r src ../scripts
-cd backend && cfn-lint template.yaml && yamllint template.yaml
+python -m pytest                               # build scripts, coverage must stay above 80%
+pylint scripts/*.py tests/*.py && bandit -r scripts
 cd app && CI=1 npx expo export --platform android --output-dir ../trash/export   # bundle check
 ```

@@ -5,7 +5,7 @@
  */
 
 export const EFFECTIVE_DATE = '2026-12-05';
-export const CONTACT_EMAIL = '[CONTACT EMAIL]';
+export const CONTACT_EMAIL = 'topaz@topazhome.net';
 
 export interface PolicySection {
   heading: string;

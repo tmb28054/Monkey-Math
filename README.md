@@ -15,8 +15,8 @@ A math-practice app for Amazon Fire tablets that replaces flash cards. Monkeys l
 
 ```
 app/        Expo / React Native app (TypeScript) and its Jest tests
-backend/    Former reporting API (CloudFormation, Lambda). No longer used by the app.
-scripts/    deploy.py, build_apk.py, make_sounds.py
+scripts/    build_apk.py, make_sounds.py (Python)
+tests/      pytest tests for the scripts
 docs/       requirements, design, guides
 ```
 
@@ -24,7 +24,7 @@ docs/       requirements, design, guides
 
 ```bash
 source /Users/topazb/python/py314/bin/activate
-pip install -e "backend[test]"
+pip install -e ".[test]"
 cd app && npm install
 ```
 
@@ -41,9 +41,8 @@ See [docs/building.md](docs/building.md) for details and [docs/user-guide.md](do
 
 ```bash
 cd app && npm test && npx tsc --noEmit
-cd backend && python -m pytest
-cd backend && pylint src/*.py ../scripts/*.py tests/*.py && bandit -r src ../scripts
-cd backend && cfn-lint template.yaml && yamllint template.yaml
+python -m pytest
+pylint scripts/*.py tests/*.py && bandit -r scripts
 ```
 
 ## License
