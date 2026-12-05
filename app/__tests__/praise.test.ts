@@ -5,7 +5,7 @@ describe('praise lines', () => {
   it('has the required message and varied lines', () => {
     expect(PRAISE).toContain("Good job! You're doing great!");
     expect(new Set(PRAISE).size).toBe(PRAISE.length);
-    expect(PRAISE.length).toBeGreaterThanOrEqual(32);
+    expect(PRAISE.length).toBeGreaterThanOrEqual(82);
   });
 
   it('never repeats the previous line', () => {
