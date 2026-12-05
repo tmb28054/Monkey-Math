@@ -29,9 +29,21 @@ describe('art', () => {
       const paths = ofType(json, 'RNSVGPath').map((p) => String(p.props.d));
       const circles = ofType(json, 'RNSVGCircle').map((c) => `${c.props.cx},${c.props.cy},${c.props.r}`);
       shapes.push([...paths, ...circles].join('|'));
-      expect(paths.some((d) => d.startsWith('M30 36'))).toBe(mood === 'kind');
+      expect(paths.some((d) => d.startsWith('M31 39'))).toBe(mood === 'kind');
     }
     expect(new Set(shapes).size).toBe(4);
+  });
+
+  it('never frowns: the kind face smiles and its brows rise towards the middle', async () => {
+    const view = await render(<Monkey avatar={avatarById('monkey-1')} mood="kind" />);
+    const paths = ofType(view.toJSON() as never, 'RNSVGPath').map((p) => String(p.props.d));
+    const brow = paths.find((d) => d.startsWith('M31 39')) as string;
+    const [, outerY, innerY] = brow.match(/M\d+ (\d+) L\d+ (\d+)/) ?? [];
+    expect(Number(innerY)).toBeLessThan(Number(outerY));
+    // A smile's control point sits below its ends (larger y).
+    const mouth = paths.find((d) => d.startsWith('M41')) as string;
+    const [, endY, ctrlY] = mouth.match(/M\d+ (\d+) Q\d+ (\d+)/) ?? [];
+    expect(Number(ctrlY)).toBeGreaterThan(Number(endY));
   });
 
   it('crosses out a banana', async () => {

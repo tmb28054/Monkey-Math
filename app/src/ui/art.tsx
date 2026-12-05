@@ -16,7 +16,8 @@ function Mouth({ mood }: { mood: Mood }) {
     case 'cheer':
       return <Path d="M36 66 Q50 90 64 66 Z" fill="#C0392B" stroke={colors.ink} strokeWidth={2} />;
     case 'kind':
-      return <Path d="M40 71 Q50 66 60 71" fill="none" stroke={colors.ink} strokeWidth={2.5} strokeLinecap="round" />;
+      // A soft, small smile. A wrong answer should never get a frown.
+      return <Path d="M41 68 Q50 74 59 68" fill="none" stroke={colors.ink} strokeWidth={2.5} strokeLinecap="round" />;
     case 'think':
       return <Circle cx={50} cy={71} r={3.5} fill={colors.ink} />;
     default:
@@ -77,7 +78,8 @@ function Accessory({ kind }: { kind: Avatar['accessory'] }) {
 
 /** A monkey face. Drawn in code so it scales to any size. */
 export function Monkey({ avatar, size = 120, mood = 'happy' }: MonkeyProps) {
-  const eyebrow = mood === 'kind' ? 'M30 36 L44 40 M70 36 L56 40' : null;
+  // Kind brows rise towards the middle: gentle and caring. Brows that dip towards the middle look cross.
+  const eyebrow = mood === 'kind' ? 'M31 39 L44 35 M69 39 L56 35' : null;
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Circle cx={14} cy={50} r={12} fill={avatar.fur} />

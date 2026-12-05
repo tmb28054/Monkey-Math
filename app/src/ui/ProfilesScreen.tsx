@@ -133,7 +133,9 @@ export function ProfilesScreen({ profiles, onPick, onCreate, onDelete, onOpenSet
           style={[styles.tile, styles.addTile]}
         >
           <Text style={styles.plus}>+</Text>
-          <Text style={styles.tileName}>Add monkey</Text>
+          <Text style={styles.tileName} numberOfLines={1} adjustsFontSizeToFit>
+            Add monkey
+          </Text>
         </Pressable>
       </View>
       <Pressable
@@ -163,9 +165,9 @@ const styles = StyleSheet.create({
     borderWidth: 4,
     borderColor: colors.ink,
   },
-  addTile: { justifyContent: 'center', backgroundColor: colors.leaf, minHeight: 190 },
+  addTile: { justifyContent: 'center', backgroundColor: colors.leaf },
   plus: { fontSize: 72, fontWeight: '900', color: colors.greenDark },
-  tileName: { fontSize: 26, fontWeight: '800', color: colors.ink },
+  tileName: { fontSize: 26, fontWeight: '800', color: colors.ink, textAlign: 'center' },
   gear: { alignSelf: 'flex-end', padding: 16, marginTop: 'auto' },
   gearText: { fontSize: 32, color: colors.inkSoft },
   form: {

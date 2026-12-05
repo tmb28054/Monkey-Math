@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Major version: the parent dashboard and all cloud reporting were removed. The app now keeps everything on the tablet.
 
+### Fixed
+- The lesson monkey looked cross after a wrong answer (brows dipping inwards and a frown). It now looks kind, with raised brows and a soft smile.
+- The "Add monkey" tile label wrapped and sat off-centre.
+
 ### Added
 - Release signing for the Amazon Appstore: `scripts/release_key.py` creates an upload key outside the repo (`~/.monkeymath/`), `scripts/build_apk.py --release` builds a signed AAB and APK, and `app/plugins/withReleaseSigning.js` adds the signing to the generated Android project. The version code is the commit count.
 - App icon, adaptive icon, splash and Appstore icons (`docs/store/`) drawn from the app's monkey by `scripts/make_icons.py`.
