@@ -16,7 +16,7 @@ This project requires **100% test coverage**: statements, branches, functions an
 
 ## Scope
 
-- Counted: every `.ts` and `.tsx` file under `app/src`, `app/App.tsx`, and every script in `scripts/`.
+- Counted: every `.ts` and `.tsx` file under `app/src`, `app/App.tsx`, the Expo config plugins in `app/plugins/`, and every script in `scripts/`.
 - App tests run as two Jest projects (`app/jest.config.js`), and their coverage is merged:
   - `logic`: `app/__tests__/*.test.ts` in Node.
   - `ui`: `app/__tests__/ui/*.test.tsx`, rendered with jest-expo and React Native Testing Library.

@@ -15,7 +15,7 @@ A math-practice app for Amazon Fire tablets that replaces flash cards. Monkeys l
 
 ```
 app/        Expo / React Native app (TypeScript) and its Jest tests
-scripts/    build_apk.py, make_sounds.py (Python)
+scripts/    build_apk.py, release_key.py, make_icons.py, make_sounds.py (Python)
 tests/      pytest tests for the scripts
 docs/       requirements, design, guides
 ```
@@ -31,7 +31,8 @@ cd app && npm install
 ## Usage
 
 ```bash
-python scripts/build_apk.py --install                    # needs JDK + Android SDK
+python scripts/build_apk.py --install                    # debug build for sideloading (JDK + Android SDK)
+python scripts/build_apk.py --release                    # signed AAB + APK for the Amazon Appstore
 cd app && npx expo start                                 # develop with Expo Go
 ```
 

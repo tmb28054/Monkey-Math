@@ -27,7 +27,7 @@ module.exports = {
     },
   ],
   collectCoverage: true,
-  collectCoverageFrom: ['src/**/*.{ts,tsx}', 'App.tsx', '!src/**/*.d.ts'],
+  collectCoverageFrom: ['src/**/*.{ts,tsx}', 'App.tsx', 'plugins/**/*.js', '!src/**/*.d.ts'],
   coverageReporters: ['text', 'text-summary'],
   coverageThreshold: {
     global: { statements: 100, branches: 100, functions: 100, lines: 100 },

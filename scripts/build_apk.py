@@ -1,11 +1,20 @@
-"""Build a sideloadable Monkey Math APK for Fire tablets.
+"""Build Monkey Math for Fire tablets.
 
 Usage:
-    python scripts/build_apk.py [--install]
+    python scripts/build_apk.py [--install]   # debug-signed APK for sideloading
+    python scripts/build_apk.py --release     # signed APK and AAB for the Appstore
 
-Needs a JDK (17 or newer) and the Android SDK (``ANDROID_HOME``). The APK lands
-in ``dist/monkey-math.apk``. With ``--install`` it is also pushed to a tablet
+Needs a JDK (17 or newer) and the Android SDK (``ANDROID_HOME``).
+
+The default build is signed with the shared Android debug key, so it updates
+the copy already sideloaded on the family tablets. It lands in
+``dist/monkey-math.apk``. With ``--install`` it is also pushed to a tablet
 connected over USB or Wi-Fi debugging using ``adb``.
+
+``--release`` signs with the upload key made by ``scripts/release_key.py`` and
+writes ``dist/monkey-math-release.apk`` and ``dist/monkey-math-release.aab``.
+Its version code is the number of commits on the current branch, so every
+release build from a newer commit gets a higher number, as the Appstore needs.
 """
 
 from __future__ import annotations
@@ -14,17 +23,22 @@ import argparse
 import logging
 import os
 import shutil
+
 # The build only runs fixed tool names with fixed arguments, never user input.
 import subprocess  # nosec B404
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+import release_key
+
 LOG = logging.getLogger("build_apk")
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
 DIST = ROOT / "dist"
 APK_OUT = DIST / "monkey-math.apk"
+RELEASE_APK = DIST / "monkey-math-release.apk"
+RELEASE_AAB = DIST / "monkey-math-release.aab"
 
 
 class BuildError(RuntimeError):
@@ -55,63 +69,124 @@ def toolchain_problems(env: dict[str, str] | None = None) -> list[str]:
     return problems
 
 
-def run(cmd: Sequence[str], cwd: Path) -> None:
+def run(cmd: Sequence[str], cwd: Path, env: dict[str, str] | None = None) -> None:
     """Run a command, stopping the build if it fails.
 
     Args:
         cmd: Command and arguments.
         cwd: Working directory.
+        env: Extra environment variables for the command.
 
     Raises:
         BuildError: If the command exits with an error.
     """
     LOG.info("$ %s", " ".join(cmd))
+    full_env = {**os.environ, **(env or {})}
     # No stdin: a tool waiting for input would stop a background build.
     result = subprocess.run(  # nosec B603
-        cmd, cwd=cwd, check=False, stdin=subprocess.DEVNULL
+        cmd, cwd=cwd, check=False, stdin=subprocess.DEVNULL, env=full_env
     )
     if result.returncode != 0:
         raise BuildError(f"command failed ({result.returncode}): {' '.join(cmd)}")
 
 
-def find_apk(android_dir: Path) -> Path:
-    """Locate the release APK Gradle produced.
+def find_output(android_dir: Path, pattern: str) -> Path:
+    """Locate a file Gradle produced.
 
     Args:
         android_dir: The generated ``android`` project folder.
+        pattern: Glob below ``app/build/outputs``.
 
     Returns:
-        Path to the APK.
+        Path to the file.
 
     Raises:
-        BuildError: If no APK was produced.
+        BuildError: If nothing matches.
     """
-    found = sorted(android_dir.glob("app/build/outputs/apk/release/*.apk"))
+    found = sorted(android_dir.glob(f"app/build/outputs/{pattern}"))
     if not found:
-        raise BuildError("Gradle finished but no release APK was found")
+        raise BuildError(f"Gradle finished but no {pattern} was found")
     return found[0]
 
 
-def build() -> Path:
-    """Run the full build.
+def version_code() -> int:
+    """Number of commits on the current branch, used as the Android versionCode.
 
     Returns:
-        Path to ``dist/monkey-math.apk``.
+        The commit count.
 
     Raises:
-        BuildError: If the toolchain is incomplete or a step fails.
+        BuildError: If git cannot count the commits.
+    """
+    result = subprocess.run(  # nosec B603 B607
+        ["git", "rev-list", "--count", "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0 or not result.stdout.strip().isdigit():
+        raise BuildError("Cannot read the commit count for the version code.")
+    return int(result.stdout.strip())
+
+
+def signing_env(signing: release_key.Signing, code: int) -> dict[str, str]:
+    """Environment variables read by app/plugins/withReleaseSigning.js.
+
+    Args:
+        signing: The upload key settings.
+        code: Android versionCode.
+
+    Returns:
+        Variables to pass to the build commands.
+    """
+    return {
+        "MONKEYMATH_STORE_FILE": str(signing.keystore),
+        "MONKEYMATH_STORE_PASSWORD": signing.password,
+        "MONKEYMATH_KEY_ALIAS": signing.alias,
+        "MONKEYMATH_KEY_PASSWORD": signing.password,
+        "MONKEYMATH_VERSION_CODE": str(code),
+    }
+
+
+def build(release: bool = False) -> list[Path]:
+    """Run the full build.
+
+    Args:
+        release: Sign with the upload key and also build an AAB.
+
+    Returns:
+        The files written to ``dist/``.
+
+    Raises:
+        BuildError: If the toolchain or upload key is missing, or a step fails.
     """
     problems = toolchain_problems()
     if problems:
         raise BuildError("Cannot build yet:\n- " + "\n- ".join(problems))
+    env: dict[str, str] = {}
+    if release:
+        try:
+            env = signing_env(release_key.load(), version_code())
+        except release_key.SigningError as err:
+            raise BuildError(str(err)) from err
     run(["npm", "ci"], APP)
-    run(["npx", "expo", "prebuild", "--platform", "android", "--no-install"], APP)
+    prebuild = ["npx", "expo", "prebuild", "--platform", "android", "--clean"]
+    run([*prebuild, "--no-install"], APP, env)
     android_dir = APP / "android"
-    run(["./gradlew", "assembleRelease"], android_dir)
+    tasks = ["assembleRelease", "bundleRelease"] if release else ["assembleRelease"]
+    run(["./gradlew", *tasks], android_dir, env)
     DIST.mkdir(exist_ok=True)
-    shutil.copyfile(find_apk(android_dir), APK_OUT)
-    LOG.info("Built %s", APK_OUT)
-    return APK_OUT
+    outputs = [(find_output(android_dir, "apk/release/*.apk"), APK_OUT)]
+    if release:
+        outputs = [
+            (outputs[0][0], RELEASE_APK),
+            (find_output(android_dir, "bundle/release/*.aab"), RELEASE_AAB),
+        ]
+    for source, target in outputs:
+        shutil.copyfile(source, target)
+        LOG.info("Built %s", target)
+    return [target for _, target in outputs]
 
 
 def install(apk: Path) -> None:
@@ -138,15 +213,20 @@ def main(argv: list[str] | None = None) -> int:
         Process exit code.
     """
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    parser = argparse.ArgumentParser(description="Build the Monkey Math APK.")
+    parser = argparse.ArgumentParser(description="Build Monkey Math for Android.")
     parser.add_argument(
-        "--install", action="store_true", help="adb install after build"
+        "--install", action="store_true", help="adb install the APK after building"
+    )
+    parser.add_argument(
+        "--release",
+        action="store_true",
+        help="sign with the upload key and also build an AAB for the Appstore",
     )
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
-        apk = build()
+        files = build(release=args.release)
         if args.install:
-            install(apk)
+            install(files[0])
     except BuildError as err:
         LOG.error("%s", err)
         return 1

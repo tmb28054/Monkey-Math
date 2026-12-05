@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Release signing for the Amazon Appstore: `scripts/release_key.py` creates an upload key outside the repo (`~/.monkeymath/`), `scripts/build_apk.py --release` builds a signed AAB and APK, and `app/plugins/withReleaseSigning.js` adds the signing to the generated Android project. The version code is the commit count.
+- App icon, adaptive icon, splash and Appstore icons (`docs/store/`) drawn from the app's monkey by `scripts/make_icons.py`.
+- Appstore listing text, content rating answers and upload steps (`docs/store-listing.md`).
 - Project rule: 100% test coverage (`.kiro/steering/coverage.md`). Jest and pytest fail below 100% statements, branches, functions and lines. New tests cover the speech, sound, database and services wrappers with mocked Expo modules.
 - Component tests for every screen and `App.tsx` (jest-expo and React Native Testing Library), so screens are now inside the 100% rule. 273 app tests in total.
 - Privacy policy (`docs/privacy-policy.md`), also shown in the app under Settings, Privacy. A test keeps the two copies the same. Contact: topaz@topazhome.net.
@@ -15,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 70 more praise lines for correct answers (82 in total), so praise repeats less often.
 
 ### Removed
+- The unused template images `android-icon-background.png` and `android-icon-monochrome.png`.
 - The AWS backend (`backend/`, `scripts/deploy.py`) and its deployed resources: stack, DynamoDB table with all uploaded data, artifacts bucket, dashboard and alarms.
 - Cloud reporting. The app no longer uploads anything: the upload queue, session tracking, sync, API config and the network library are gone, and Android's internet and network-state permissions are blocked. Data left by 0.1.0 (the upload queue and install id) is deleted on first start.
 

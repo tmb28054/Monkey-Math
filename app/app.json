@@ -14,7 +14,7 @@
     "android": {
       "package": "net.botthouse.monkeymath",
       "adaptiveIcon": {
-        "backgroundColor": "#FFF3C4",
+        "backgroundColor": "#2E9E4F",
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "permissions": [],
@@ -38,7 +38,8 @@
           "enableBackgroundPlayback": false
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "./plugins/withReleaseSigning"
     ]
   }
 }
