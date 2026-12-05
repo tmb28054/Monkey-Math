@@ -53,6 +53,28 @@ The signing is added to the generated Android project by
 the debug key, so sideloaded updates keep working on tablets that have the debug build.
 An Appstore copy and a sideloaded copy cannot update each other, because their keys differ.
 
+## Upload key backup
+
+The upload key is backed up to a private S3 bucket in the owner's AWS account
+(profile `botthouse`): `monkey-math-upload-key-<account-id>`, under `monkeymath/`.
+The bucket blocks all public access, encrypts with KMS, keeps every version, and only
+allows HTTPS.
+
+Back up again after any change to `~/.monkeymath/`:
+
+```bash
+aws s3 cp ~/.monkeymath/ s3://monkey-math-upload-key-<account-id>/monkeymath/ --recursive --profile botthouse
+```
+
+Restore on a new Mac:
+
+```bash
+mkdir -m 700 ~/.monkeymath
+aws s3 cp s3://monkey-math-upload-key-<account-id>/monkeymath/ ~/.monkeymath/ --recursive --profile botthouse
+chmod 600 ~/.monkeymath/*
+python scripts/release_key.py show   # fingerprint must be 23:8C:15:A5:…:9E:A8
+```
+
 ## Icons and sounds
 
 ```bash
