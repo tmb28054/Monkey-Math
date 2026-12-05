@@ -30,9 +30,8 @@ This part needs a real tablet. It has not been run. Tick each item and note the 
 - [ ] Animations stay smooth (about 30 fps or better) on a Fire HD 8.
 - [ ] Tapping to skip only works after about 2 seconds.
 
-## Offline and sync (after `deploy.py`)
-- [ ] Airplane mode: play a level. Nothing breaks.
-- [ ] Turn wifi on. Settings shows the waiting count dropping to 0 within a few minutes, or after **Sync now**.
-- [ ] The CloudWatch dashboard shows active minutes, success rate and most-missed problems for the child's name.
-- [ ] Leave the tablet idle for 10 minutes on a question. The day's minutes grow by no more than about 2 minutes.
-- [ ] Put the app in the background for over a minute, then return. A new session starts.
+## Offline and privacy
+- [ ] Airplane mode: every screen and level works.
+- [ ] Settings shows "Nothing is sent anywhere" and the Privacy button opens the full policy, which scrolls.
+- [ ] Removing a monkey deletes it. Creating a monkey with the same name starts at level 1.
+- [ ] Tablet settings, Apps, Monkey Math, Permissions: nothing to allow or deny. The APK only has basic permissions that need no prompt (audio settings, vibrate, keep awake).

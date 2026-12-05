@@ -14,9 +14,8 @@ Levels 14 and 15 work differently: tap the prime number tiles that multiply to m
 
 ## For grown-ups
 
-- **Remove a monkey:** press and hold its picture for a moment and confirm. This only hides it on the tablet. Past results stay in the cloud reports.
-- **Settings:** press and hold the gear on the first screen. You can turn sounds and reading aloud off, see whether progress has been sent, and press **Sync now**.
-- **Offline:** the app works without wifi and sends progress when the tablet is next online.
-- **Reinstalling the app starts everyone at level 1.** Progress is kept on the tablet and is not restored from the cloud.
-- **Names:** use the same name each time. Two children with the same name would be merged in the reports.
-- **Reports:** open the `monkey-math` dashboard in the AWS CloudWatch console (the deploy script prints the link). Type a child's name in the Nickname box at the top.
+- **Remove a monkey:** press and hold its picture for a moment and confirm. This deletes the monkey and all of its progress from the tablet.
+- **Settings:** press and hold the gear on the first screen. You can turn sounds and reading aloud off, and read the privacy policy.
+- **No internet:** the app never goes online. Everything is saved on the tablet only.
+- **Reinstalling the app starts everyone at level 1.** Progress is kept only on the tablet, so uninstalling deletes it.
+- **Names:** a nickname is best. Names are only used on the tablet.

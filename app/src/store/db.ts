@@ -26,17 +26,21 @@ CREATE TABLE IF NOT EXISTS level_progress (
   completed_at INTEGER,
   PRIMARY KEY (profile_id, level)
 );
-CREATE TABLE IF NOT EXISTS outbox (
-  event_id TEXT PRIMARY KEY,
-  profile_id TEXT NOT NULL,
-  type TEXT NOT NULL,
-  payload TEXT NOT NULL,
-  created_at INTEGER NOT NULL,
-  sent INTEGER NOT NULL DEFAULT 0
-);
-CREATE INDEX IF NOT EXISTS outbox_unsent ON outbox (sent, created_at);
 CREATE TABLE IF NOT EXISTS kv (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
+`;
+
+/**
+ * Removes data kept by versions that reported to the cloud (0.1.0): the upload
+ * queue, the install id, the open-session record, and hidden (removed) profiles.
+ * Safe to run on every launch.
+ */
+export const CLEANUP = `
+DROP INDEX IF EXISTS outbox_unsent;
+DROP TABLE IF EXISTS outbox;
+DELETE FROM kv WHERE key IN ('install_id', 'open_session');
+DELETE FROM level_progress WHERE profile_id IN (SELECT id FROM profile WHERE deleted = 1);
+DELETE FROM profile WHERE deleted = 1;
 `;

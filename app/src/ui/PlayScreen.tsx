@@ -44,7 +44,6 @@ export function PlayScreen({ services, profile, level, state, onExit, onNextLeve
   // A completed level is replayed as practice, so its bar starts empty.
   const [correct, setCorrect] = useState(state.completed ? 0 : Math.min(state.correctCount, REQUIRED_CORRECT));
   const [line, setLine] = useState('');
-  const shownAt = useRef(Date.now());
   const lastPraise = useRef<string | undefined>(undefined);
   const busy = useRef(false);
   const alive = useRef(true);
@@ -59,7 +58,6 @@ export function PlayScreen({ services, profile, level, state, onExit, onNextLeve
 
   // Read each new question aloud.
   useEffect(() => {
-    shownAt.current = Date.now();
     void speak(question.spoken);
   }, [question]);
 
@@ -88,10 +86,7 @@ export function PlayScreen({ services, profile, level, state, onExit, onNextLeve
     }
     busy.current = true;
     const ok = checkAnswer(question, input);
-    const now = Date.now();
-    const sessionId = services.sessions.sessionId ?? 'none';
-    const result = await services.store.recordAnswer(profile.id, sessionId, question, ok, now - shownAt.current);
-    await services.sessions.touch(now);
+    const result = await services.store.recordAnswer(profile.id, question, ok);
     source.current.record(question, ok);
     if (!alive.current) {
       return;
@@ -106,7 +101,6 @@ export function PlayScreen({ services, profile, level, state, onExit, onNextLeve
         setPhase('done');
         playSfx('complete');
         void speak(finished);
-        void services.sync.trigger();
         busy.current = false;
         return;
       }

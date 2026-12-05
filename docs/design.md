@@ -2,6 +2,8 @@
 
 Status: Draft for review. Version 0.1, 2026-12-03. Read `requirements.md` first. Requirement IDs (FR-n, NFR-n, A-n) refer to that file.
 
+> **2026-12-05:** reporting was removed. The app is offline only: no upload queue, no session tracking, no API config, and Android network permissions are blocked. Sections 4.6, 4.7 and 5 describe version 0.1.0 and are kept for history. The `backend/` code still exists and the AWS stack may still be deployed.
+
 ## 1. Overview
 
 ```

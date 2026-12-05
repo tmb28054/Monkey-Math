@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { setSfxEnabled } from './src/audio/sfx';
 import { setSpeechEnabled } from './src/audio/speech';
@@ -41,7 +41,6 @@ export default function App() {
         setSfxEnabled(sfx !== '0');
         setSpeechEnabled(speech !== '0');
         setProfiles(await s.store.listProfiles());
-        s.sync.start();
         setServices(s);
       })
       .catch((err: unknown) => setFailed(err instanceof Error ? err.message : String(err)));
@@ -49,26 +48,6 @@ export default function App() {
       cancelled = true;
     };
   }, []);
-
-  // End the session when the app has been away for more than a minute.
-  useEffect(() => {
-    if (!services) {
-      return undefined;
-    }
-    const sub = AppState.addEventListener('change', (next) => {
-      const now = Date.now();
-      if (next === 'background' || next === 'inactive') {
-        void services.sessions.onBackground(now);
-      } else if (next === 'active') {
-        void services.sessions.onForeground(now).then((expired) => {
-          if (expired && profile && screen.name !== 'profiles') {
-            void services.sessions.start(profile.id, now);
-          }
-        });
-      }
-    });
-    return () => sub.remove();
-  }, [services, profile, screen.name]);
 
   const reloadStates = useCallback(
     async (p: Profile) => {
@@ -85,7 +64,6 @@ export default function App() {
         return;
       }
       setProfile(p);
-      await services.sessions.start(p.id, Date.now());
       await reloadStates(p);
       setScreen({ name: 'map' });
     },
@@ -96,8 +74,6 @@ export default function App() {
     if (!services) {
       return;
     }
-    await services.sessions.end();
-    void services.sync.trigger();
     setProfile(null);
     setProfiles(await services.store.listProfiles());
     setScreen({ name: 'profiles' });
@@ -166,7 +142,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.root} onTouchStart={() => void services.sessions.touch(Date.now())}>
+      <SafeAreaView style={styles.root}>
         <StatusBar style="dark" />
         {screen.name === 'profiles' || !profile ? (
           <ProfilesScreen
@@ -204,7 +180,6 @@ export default function App() {
           speechOn={speechOn}
           onSfx={changeSfx}
           onSpeech={changeSpeech}
-          sync={services.sync}
           onClose={() => setSettingsOpen(false)}
         />
       </SafeAreaView>

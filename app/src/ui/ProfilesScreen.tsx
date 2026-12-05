@@ -75,7 +75,7 @@ export function ProfilesScreen({ profiles, onPick, onCreate, onDelete, onOpenSet
   const confirmDelete = (profile: Profile) => {
     Alert.alert(
       `Remove ${profile.nickname}?`,
-      'This removes the monkey from this tablet. Ask a grown-up first.',
+      'This deletes the monkey and all its progress from this tablet. Ask a grown-up first.',
       [
         { text: 'Keep', style: 'cancel' },
         { text: 'Remove', style: 'destructive', onPress: () => onDelete(profile) },

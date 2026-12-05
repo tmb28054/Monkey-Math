@@ -10,6 +10,8 @@ The first users are the owner's foster children. Publishing to the Amazon Appsto
 
 ## 2. Decisions from the planning discussion
 
+On 2026-12-05 cloud reporting was removed: the app keeps everything on the tablet and does not use the internet (option A for the Amazon Appstore). FR-26 to FR-33 and the AWS decisions below (rows 2, 5, 17-20) no longer apply. The privacy policy is `docs/privacy-policy.md`.
+
 On 2026-12-03 the level list grew from 17 to 21 levels by adding four story levels (7, 8, 12, 13). No tablet had saved progress yet, so no migration was needed.
 
 | # | Topic | Decision |

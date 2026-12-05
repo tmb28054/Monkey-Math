@@ -1,4 +1,4 @@
-# Building and deploying
+# Building
 
 ## One-time setup
 
@@ -10,31 +10,15 @@ pip install -e "backend[test]"
 cd app && npm install
 ```
 
-## Deploy the backend (AWS)
+## Backend (no longer used)
 
-Nothing is deployed until you run this. It uses the `botthouse` profile in `us-east-1`.
-
-```bash
-python scripts/deploy.py --alarm-email you@example.com
-```
-
-The script:
-
-1. Zips `backend/src` (the zip is the same bytes for the same code).
-2. Creates a private, encrypted artifacts bucket if needed and uploads the zip.
-3. Creates or updates the `monkey-math` CloudFormation stack.
-4. Reads the API URL and API key and writes `app/src/config/generated.ts` (git-ignored).
-
-Resources created: DynamoDB table (kept if the stack is deleted), Lambda, API Gateway with a usage plan and API key, CloudWatch log group, dashboard, two alarms and an SNS topic. The dashboard URL is printed at the end.
-
-Check cost before the first deploy. CloudWatch bills each custom metric. Each child uses 7 metrics (see `design.md` section 5.3).
+Since 2026-12-05 the app keeps everything on the tablet and does not use the internet. The `backend/` folder and `scripts/deploy.py` belong to the reporting in version 0.1.0 and are not part of the app build.
 
 ## Build the Fire tablet APK
 
 Needs JDK 17+, the Android SDK (`ANDROID_HOME`), Node 20+.
 
 ```bash
-python scripts/deploy.py          # first, so the app knows the API URL and key
 python scripts/build_apk.py       # writes dist/monkey-math.apk
 python scripts/build_apk.py --install   # also installs over adb
 ```
@@ -54,7 +38,7 @@ cd app
 npx expo start
 ```
 
-Open it in Expo Go on an Android phone, or in an emulator. Text-to-speech and sound depend on the device.
+Open it in Expo Go on an Android phone, or in an emulator. Text-to-speech and sound depend on the device. Expo Go needs your computer's network for development only. The released APK has no internet permission.
 
 ## Tests and checks
 

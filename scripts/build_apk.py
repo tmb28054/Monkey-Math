@@ -66,7 +66,10 @@ def run(cmd: Sequence[str], cwd: Path) -> None:
         BuildError: If the command exits with an error.
     """
     LOG.info("$ %s", " ".join(cmd))
-    result = subprocess.run(cmd, cwd=cwd, check=False)  # nosec B603
+    # No stdin: a tool waiting for input would stop a background build.
+    result = subprocess.run(  # nosec B603
+        cmd, cwd=cwd, check=False, stdin=subprocess.DEVNULL
+    )
     if result.returncode != 0:
         raise BuildError(f"command failed ({result.returncode}): {' '.join(cmd)}")
 
