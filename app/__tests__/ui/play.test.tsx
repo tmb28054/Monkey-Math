@@ -179,6 +179,8 @@ it('uses the compact layout on a phone so Go stays on screen', async () => {
   const go = screen.getByRole('button', { name: 'Go' });
   const style = Object.assign({}, ...[go.props.style].flat(3).filter(Boolean));
   expect(style.height).toBe(60);
+  // Narrow keys drop the button's side padding so the whole word "Go" fits.
+  expect(style.paddingHorizontal).toBe(0);
   await type(5);
   expect(playSfx).toHaveBeenCalledWith('correct');
   await advance(400);

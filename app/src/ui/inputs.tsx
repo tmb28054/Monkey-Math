@@ -26,7 +26,8 @@ const ROWS = [
 
 /** Big on-screen number pad: digits, backspace and a Go button. */
 export function NumberPad({ value, onChange, onSubmit, disabled = false, layout = DEFAULT_LAYOUT }: PadProps) {
-  const key = { width: layout.keyWidth, height: layout.keyHeight };
+  // No side padding: labels like "Go" must fit inside narrow phone keys.
+  const key = { width: layout.keyWidth, height: layout.keyHeight, paddingHorizontal: 0 };
   const row = [styles.row, { gap: layout.keyGap }];
   const press = (digit: string) => {
     if (value.length < MAX_DIGITS) {
@@ -78,7 +79,7 @@ interface TilesProps {
 
 /** Levels 14 and 15: tap prime tiles to build the factor list, then Go. */
 export function PrimeTiles({ n, chosen, onChange, onSubmit, disabled = false, layout = DEFAULT_LAYOUT }: TilesProps) {
-  const key = { width: layout.keyWidth, height: layout.keyHeight };
+  const key = { width: layout.keyWidth, height: layout.keyHeight, paddingHorizontal: 0 };
   return (
     <View style={styles.tiles}>
       <View style={styles.tileRow}>
