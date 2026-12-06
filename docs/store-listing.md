@@ -88,7 +88,7 @@ sexual content). Then:
 |-------|------|--------|
 | Small icon 114 × 114 PNG | `docs/store/icon-114.png` | Ready |
 | Large icon 512 × 512 PNG | `docs/store/icon-512.png` | Ready |
-| Screenshots, 800 × 1280 portrait | `docs/store/screenshots/1-…png` to `8-…png` | Ready: taken from the 1.0.0 release build on the Fire tablet emulator at Fire HD 8 density. |
+| Screenshots, 1200 × 1920 portrait | `docs/store/screenshots/tablet/1-…png` to `8-…png` | Ready: from the 1.0.0 release build on the Fire tablet emulator (Fire HD 8 layout). |
 | Promotional image 1024 × 500 (optional) | – | Optional |
 
 ## Upload
