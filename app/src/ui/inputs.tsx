@@ -2,15 +2,20 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { primeTiles } from '../engine/levels';
 import { Button } from './Button';
+import { ScreenLayout, screenLayout } from './layout';
 import { colors, radius } from './theme';
 
 export const MAX_DIGITS = 4;
+
+/** Tablet sizes, used when no layout is passed. */
+const DEFAULT_LAYOUT = screenLayout(800, 1280);
 
 interface PadProps {
   value: string;
   onChange: (next: string) => void;
   onSubmit: () => void;
   disabled?: boolean;
+  layout?: ScreenLayout;
 }
 
 const ROWS = [
@@ -20,7 +25,9 @@ const ROWS = [
 ] as const;
 
 /** Big on-screen number pad: digits, backspace and a Go button. */
-export function NumberPad({ value, onChange, onSubmit, disabled = false }: PadProps) {
+export function NumberPad({ value, onChange, onSubmit, disabled = false, layout = DEFAULT_LAYOUT }: PadProps) {
+  const key = { width: layout.keyWidth, height: layout.keyHeight };
+  const row = [styles.row, { gap: layout.keyGap }];
   const press = (digit: string) => {
     if (value.length < MAX_DIGITS) {
       // No leading zeros except a single zero.
@@ -28,30 +35,30 @@ export function NumberPad({ value, onChange, onSubmit, disabled = false }: PadPr
     }
   };
   return (
-    <View style={styles.pad}>
-      {ROWS.map((row) => (
-        <View key={row.join('')} style={styles.row}>
-          {row.map((d) => (
-            <Button key={d} label={d} tone="plain" style={styles.key} fontSize={34} disabled={disabled} onPress={() => press(d)} />
+    <View style={[styles.pad, { gap: layout.keyGap }]}>
+      {ROWS.map((digits) => (
+        <View key={digits.join('')} style={row}>
+          {digits.map((d) => (
+            <Button key={d} label={d} tone="plain" style={key} fontSize={layout.keyFont} disabled={disabled} onPress={() => press(d)} />
           ))}
         </View>
       ))}
-      <View style={styles.row}>
+      <View style={row}>
         <Button
           label="⌫"
           accessibilityLabel="Backspace"
           tone="orange"
-          style={styles.key}
-          fontSize={30}
+          style={key}
+          fontSize={layout.keyFont - 4}
           disabled={disabled || value.length === 0}
           onPress={() => onChange(value.slice(0, -1))}
         />
-        <Button label="0" tone="plain" style={styles.key} fontSize={34} disabled={disabled} onPress={() => press('0')} />
+        <Button label="0" tone="plain" style={key} fontSize={layout.keyFont} disabled={disabled} onPress={() => press('0')} />
         <Button
           label="Go"
           tone="green"
-          style={styles.key}
-          fontSize={30}
+          style={key}
+          fontSize={layout.keyFont - 4}
           disabled={disabled || value.length === 0}
           onPress={onSubmit}
         />
@@ -66,10 +73,12 @@ interface TilesProps {
   onChange: (next: number[]) => void;
   onSubmit: () => void;
   disabled?: boolean;
+  layout?: ScreenLayout;
 }
 
 /** Levels 14 and 15: tap prime tiles to build the factor list, then Go. */
-export function PrimeTiles({ n, chosen, onChange, onSubmit, disabled = false }: TilesProps) {
+export function PrimeTiles({ n, chosen, onChange, onSubmit, disabled = false, layout = DEFAULT_LAYOUT }: TilesProps) {
+  const key = { width: layout.keyWidth, height: layout.keyHeight };
   return (
     <View style={styles.tiles}>
       <View style={styles.tileRow}>
@@ -90,7 +99,7 @@ export function PrimeTiles({ n, chosen, onChange, onSubmit, disabled = false }: 
           label="⌫"
           accessibilityLabel="Remove last"
           tone="orange"
-          style={styles.key}
+          style={key}
           fontSize={30}
           disabled={disabled || chosen.length === 0}
           onPress={() => onChange(chosen.slice(0, -1))}
@@ -98,7 +107,7 @@ export function PrimeTiles({ n, chosen, onChange, onSubmit, disabled = false }: 
         <Button
           label="Go"
           tone="green"
-          style={[styles.key, styles.goWide]}
+          style={[key, { width: layout.keyWidth * 2 + layout.keyGap }]}
           fontSize={30}
           disabled={disabled || chosen.length === 0}
           onPress={onSubmit}
@@ -109,10 +118,23 @@ export function PrimeTiles({ n, chosen, onChange, onSubmit, disabled = false }: 
 }
 
 /** Shows what the child has entered so far. */
-export function AnswerBox({ text, placeholder }: { text: string; placeholder: string }) {
+export function AnswerBox({
+  text,
+  placeholder,
+  layout = DEFAULT_LAYOUT,
+}: {
+  text: string;
+  placeholder: string;
+  layout?: ScreenLayout;
+}) {
   return (
-    <View style={styles.box} accessibilityLabel={text ? `Your answer ${text}` : 'Your answer is empty'}>
-      <Text style={[styles.boxText, !text && styles.boxPlaceholder]}>{text || placeholder}</Text>
+    <View
+      style={[styles.box, { minHeight: layout.answerHeight, minWidth: layout.answerWidth }]}
+      accessibilityLabel={text ? `Your answer ${text}` : 'Your answer is empty'}
+    >
+      <Text style={[styles.boxText, { fontSize: layout.answerFont }, !text && styles.boxPlaceholder]}>
+        {text || placeholder}
+      </Text>
     </View>
   );
 }
@@ -120,14 +142,10 @@ export function AnswerBox({ text, placeholder }: { text: string; placeholder: st
 const styles = StyleSheet.create({
   pad: { gap: 10, alignSelf: 'center' },
   row: { flexDirection: 'row', gap: 10, justifyContent: 'center' },
-  key: { width: 92, height: 72 },
-  goWide: { width: 194 },
   tiles: { gap: 14, alignItems: 'center' },
   tileRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center', maxWidth: 360 },
   tile: { width: 76, height: 66, paddingHorizontal: 0 },
   box: {
-    minWidth: 220,
-    minHeight: 84,
     borderRadius: radius.card,
     backgroundColor: colors.card,
     borderWidth: 4,
@@ -136,6 +154,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
-  boxText: { fontSize: 52, fontWeight: '800', color: colors.ink, letterSpacing: 2 },
+  boxText: { fontWeight: '800', color: colors.ink, letterSpacing: 2 },
   boxPlaceholder: { color: colors.locked },
 });

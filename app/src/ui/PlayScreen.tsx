@@ -17,6 +17,7 @@ import { AnswerBox, NumberPad, PrimeTiles } from './inputs';
 import { LessonPlayer } from './LessonPlayer';
 import { colors, radius } from './theme';
 import { StoryText } from './visuals';
+import { screenLayout } from './layout';
 
 type Phase = 'ask' | 'right' | 'lesson' | 'done';
 
@@ -32,7 +33,8 @@ interface Props {
 /** The question screen: ask, check, celebrate or teach, repeat. */
 export function PlayScreen({ services, profile, level, state, onExit, onNextLevel }: Props) {
   const { width, height } = useWindowDimensions();
-  const landscape = width > height;
+  const layout = screenLayout(width, height);
+  const { landscape } = layout;
   const avatar = avatarById(profile.avatar);
   const info = levelInfo(level);
 
@@ -118,20 +120,27 @@ export function PlayScreen({ services, profile, level, state, onExit, onNextLeve
 
   const header = (
     <View style={styles.header}>
-      <Button label="Back" tone="plain" fontSize={20} onPress={onExit} />
+      <Button label="Back" tone="plain" fontSize={layout.backFont} onPress={onExit} />
       <View style={styles.titleBox}>
-        <Text style={styles.title}>
+        <Text style={[styles.title, { fontSize: layout.titleFont }]} numberOfLines={1} adjustsFontSizeToFit>
           Level {level}: {info.title}
         </Text>
-        <View style={styles.progress} accessibilityLabel={`${correct} of ${REQUIRED_CORRECT} correct`}>
+        <View style={[styles.progress, { gap: layout.slotGap }]} accessibilityLabel={`${correct} of ${REQUIRED_CORRECT} correct`}>
           {Array.from({ length: REQUIRED_CORRECT }, (_, i) => (
-            <View key={i} style={[styles.slot, i < correct && styles.slotFull]}>
-              {i < correct ? <Banana size={26} /> : null}
+            <View
+              key={i}
+              style={[
+                styles.slot,
+                { width: layout.slot, height: layout.slot, borderRadius: layout.slot / 2 },
+                i < correct && styles.slotFull,
+              ]}
+            >
+              {i < correct ? <Banana size={layout.slotBanana} /> : null}
             </View>
           ))}
         </View>
       </View>
-      <Monkey avatar={avatar} size={64} mood="happy" />
+      <Monkey avatar={avatar} size={layout.headerMonkey} mood="happy" />
     </View>
   );
 
@@ -147,18 +156,18 @@ export function PlayScreen({ services, profile, level, state, onExit, onNextLeve
   }
 
   const question$ = (
-    <View style={styles.questionBox}>
+    <View style={[styles.questionBox, { padding: layout.questionPadding, gap: layout.questionGap }]}>
       {question.story ? (
         <View style={styles.storyPrompt} accessibilityLabel={question.spoken}>
-          <StoryText parts={question.story} size={landscape ? 24 : 26} />
+          <StoryText parts={question.story} size={layout.storyFont} />
         </View>
       ) : (
-        <Text style={styles.prompt} accessibilityLabel={question.spoken}>
+        <Text style={[styles.prompt, { fontSize: layout.promptFont }]} accessibilityLabel={question.spoken}>
           {question.prompt}
         </Text>
       )}
-      <Button label="🔊 Hear it" accessibilityLabel="Hear the question again" tone="plain" fontSize={20} onPress={() => void speak(question.spoken)} />
-      <AnswerBox text={answerText} placeholder={isPrimeLevel ? 'tap primes' : '?'} />
+      <Button label="🔊 Hear it" accessibilityLabel="Hear the question again" tone="plain" fontSize={layout.hearFont} onPress={() => void speak(question.spoken)} />
+      <AnswerBox text={answerText} placeholder={isPrimeLevel ? 'tap primes' : '?'} layout={layout} />
     </View>
   );
 
@@ -169,9 +178,10 @@ export function PlayScreen({ services, profile, level, state, onExit, onNextLeve
       onChange={setPrimes}
       onSubmit={() => void submit()}
       disabled={phase !== 'ask'}
+      layout={layout}
     />
   ) : (
-    <NumberPad value={typed} onChange={setTyped} onSubmit={() => void submit()} disabled={phase !== 'ask'} />
+    <NumberPad value={typed} onChange={setTyped} onSubmit={() => void submit()} disabled={phase !== 'ask'} layout={layout} />
   );
 
   return (
@@ -213,7 +223,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   slotFull: { backgroundColor: colors.leaf },
-  body: { flex: 1, justifyContent: 'space-around', alignItems: 'center', gap: 12 },
+  body: { flex: 1, justifyContent: 'space-evenly', alignItems: 'center', gap: 8 },
   bodyLandscape: { flexDirection: 'row' },
   questionBox: {
     alignItems: 'center',

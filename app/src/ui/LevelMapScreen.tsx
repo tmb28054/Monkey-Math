@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -12,6 +12,7 @@ import { LevelState, Profile, Store } from '../store/store';
 import { Banana, Monkey } from './art';
 import { avatarById } from './avatars';
 import { Button } from './Button';
+import { screenLayout } from './layout';
 import { colors, radius } from './theme';
 
 interface Props {
@@ -74,17 +75,23 @@ function Tile({
 
 /** A jungle path of 21 levels. The next level to play pulses. */
 export function LevelMapScreen({ profile, states, onPlay, onSwitch }: Props) {
+  const { width, height } = useWindowDimensions();
+  const layout = screenLayout(width, height);
   const unlocked = Store.unlockedLevel(states);
   const firstOpen = states.find((s) => !s.completed)?.level ?? states.length;
   return (
     <View style={styles.root}>
       <View style={styles.header}>
-        <Monkey avatar={avatarById(profile.avatar)} size={72} />
+        <Monkey avatar={avatarById(profile.avatar)} size={layout.mapMonkey} />
         <View style={styles.headerText}>
-          <Text style={styles.hello}>Hi {profile.nickname}!</Text>
-          <Text style={styles.sub}>Pick a level</Text>
+          <Text style={[styles.hello, { fontSize: layout.helloFont }]} numberOfLines={1} adjustsFontSizeToFit>
+            Hi {profile.nickname}!
+          </Text>
+          <Text style={[styles.sub, { fontSize: layout.subFont }]} numberOfLines={1}>
+            Pick a level
+          </Text>
         </View>
-        <Button label="Switch monkey" tone="plain" fontSize={20} onPress={onSwitch} />
+        <Button label="Switch monkey" tone="plain" fontSize={layout.switchFont} onPress={onSwitch} />
       </View>
       <ScrollView contentContainerStyle={styles.grid}>
         {states.map((s) => (

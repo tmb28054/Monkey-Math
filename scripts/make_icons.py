@@ -4,7 +4,8 @@ Usage:
     python scripts/make_icons.py
 
 Writes the app icon, the Android adaptive-icon foreground, the splash image,
-the favicon, and the Amazon Appstore icons (512 and 114 pixels). The shapes
+the favicon, the store icons (512 and 114 pixels) and the Google Play feature
+graphic (1024 x 500). The shapes
 match ``app/src/ui/art.tsx``. Rendering uses ImageMagick (``magick``).
 """
 
@@ -114,6 +115,72 @@ def icon_svg(layout: Layout) -> str:
     return "".join(parts)
 
 
+FEATURE_WIDTH = 1024
+FEATURE_HEIGHT = 500
+FEATURE_OUT = STORE / "feature-graphic.png"
+# The feature canvas is already 1024 units wide, so 2x the default 72 dpi is plenty.
+FEATURE_DENSITY = 144
+FEATURE_FONT = Path("/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf")
+# (text, point size, colour, x, y) for the feature graphic's words.
+FEATURE_TEXT: list[tuple[str, int, str, int, int]] = [
+    ("Monkey Math", 80, BANANA, 420, 230),
+    ("Math practice with monkeys", 36, "#FFFFFF", 424, 300),
+    ("and bananas", 36, "#FFFFFF", 424, 348),
+]
+
+
+def feature_svg() -> str:
+    """The picture part of the Google Play feature graphic (1024 x 500).
+
+    The words are added afterwards by :func:`annotate`, because ImageMagick's SVG
+    renderer cannot find fonts by name.
+
+    Returns:
+        A complete SVG document.
+    """
+    return "".join(
+        [
+            '<svg xmlns="http://www.w3.org/2000/svg" '
+            f'viewBox="0 0 {FEATURE_WIDTH} {FEATURE_HEIGHT}">',
+            f'<rect width="{FEATURE_WIDTH}" height="{FEATURE_HEIGHT}" fill="{GREEN}"/>',
+            '<g transform="translate(50 90) scale(3.2)">',
+            monkey(),
+            "</g>",
+            '<g transform="translate(250 290) scale(2.8)">',
+            banana(),
+            "</g>",
+            "</svg>",
+        ]
+    )
+
+
+def annotate(image: Path, font: Path = FEATURE_FONT) -> None:
+    """Write the feature graphic's words onto an image.
+
+    Args:
+        image: PNG to draw on, changed in place.
+        font: TrueType font file.
+
+    Raises:
+        IconError: If the font or ImageMagick is missing, or drawing fails.
+    """
+    magick = shutil.which("magick")
+    if magick is None:
+        raise IconError("ImageMagick (magick) is not installed.")
+    if not font.exists():
+        raise IconError(f"Font not found: {font}")
+    cmd = [magick, str(image), "-font", str(font)]
+    for text, points, colour, x, y in FEATURE_TEXT:
+        cmd += ["-pointsize", str(points), "-fill", colour]
+        cmd += ["-annotate", f"+{x}+{y}", text]
+    cmd.append(f"PNG32:{image}")
+    result = subprocess.run(  # nosec B603
+        cmd, capture_output=True, text=True, check=False
+    )
+    if result.returncode != 0:
+        raise IconError(f"magick could not add text: {result.stderr.strip()}")
+
+
 # (layout, size in pixels, output path)
 OUTPUTS: list[tuple[Layout, int, Path]] = [
     (FULL, 1024, ASSETS / "icon.png"),
@@ -125,14 +192,24 @@ OUTPUTS: list[tuple[Layout, int, Path]] = [
 ]
 
 
-def render(svg: str, size: int, out: Path, workdir: Path) -> None:
-    """Render SVG text to a square PNG.
+def render(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    svg: str,
+    size: int,
+    out: Path,
+    workdir: Path,
+    height: int | None = None,
+    density: int = 1200,
+) -> None:
+    """Render SVG text to a PNG.
 
     Args:
         svg: The SVG document.
-        size: Width and height in pixels.
+        size: Width in pixels (and height, unless ``height`` is given).
         out: Destination PNG.
         workdir: Folder for the temporary SVG file.
+        height: Height in pixels for non-square images.
+        density: Rasterising resolution. The icons draw on a 100-unit canvas and
+            need a high value; wide images on a 1024-unit canvas need far less.
 
     Raises:
         IconError: If ImageMagick is missing or fails.
@@ -144,8 +221,8 @@ def render(svg: str, size: int, out: Path, workdir: Path) -> None:
     source.write_text(svg, encoding="utf-8")
     out.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
-        magick, "-background", "none", "-density", "1200", str(source),
-        "-resize", f"{size}x{size}", "-depth", "8", f"PNG32:{out}",
+        magick, "-background", "none", "-density", str(density), str(source),
+        "-resize", f"{size}x{height or size}!", "-depth", "8", f"PNG32:{out}",
     ]  # fmt: skip
     result = subprocess.run(  # nosec B603
         cmd, capture_output=True, text=True, check=False
@@ -170,6 +247,16 @@ def main(argv: list[str] | None = None) -> int:
             for layout, size, out in OUTPUTS:
                 render(icon_svg(layout), size, out, Path(workdir))
                 LOG.info("Wrote %s (%dx%d)", out.relative_to(ROOT), size, size)
+            render(
+                feature_svg(),
+                FEATURE_WIDTH,
+                FEATURE_OUT,
+                Path(workdir),
+                FEATURE_HEIGHT,
+                FEATURE_DENSITY,
+            )
+            annotate(FEATURE_OUT)
+            LOG.info("Wrote %s", FEATURE_OUT.relative_to(ROOT))
     except IconError as err:
         LOG.error("Icons not drawn: %s", err)
         return 1

@@ -172,6 +172,21 @@ it('shows story questions smaller in landscape', async () => {
   expect(screen.getByLabelText(story.spoken)).toBeTruthy();
 });
 
+it('uses the compact layout on a phone so Go stays on screen', async () => {
+  Dimensions.set({ window: { width: 411, height: 731, scale: 2.625, fontScale: 1 }, screen: { width: 411, height: 731, scale: 2.625, fontScale: 1 } });
+  script(sum(2, 3));
+  await play(1);
+  const go = screen.getByRole('button', { name: 'Go' });
+  const style = Object.assign({}, ...[go.props.style].flat(3).filter(Boolean));
+  expect(style.height).toBe(60);
+  await type(5);
+  expect(playSfx).toHaveBeenCalledWith('correct');
+  await advance(400);
+  await act(async () => {
+    Dimensions.set({ window: { width: 800, height: 1280, scale: 1, fontScale: 1 }, screen: { width: 800, height: 1280, scale: 1, fontScale: 1 } });
+  });
+});
+
 describe('timing edges', () => {
   function holdRecord() {
     let release: () => void = () => undefined;

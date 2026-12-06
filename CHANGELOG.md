@@ -12,12 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Major version: the parent dashboard and all cloud reporting were removed. The app now keeps everything on the tablet.
 
 ### Fixed
+- On phones the number pad ran off the screen, hiding Go. Phone-sized screens now get a compact layout (`app/src/ui/layout.ts`) with smaller header, question and keys, still at least 56 dp tall. Tablets are unchanged.
 - The lesson monkey looked cross after a wrong answer (brows dipping inwards and a frown). It now looks kind, with raised brows and a soft smile.
 - The "Add monkey" tile label wrapped and sat off-centre.
 
 ### Added
 - Release signing for the Amazon Appstore: `scripts/release_key.py` creates an upload key outside the repo (`~/.monkeymath/`), `scripts/build_apk.py --release` builds a signed AAB and APK, and `app/plugins/withReleaseSigning.js` adds the signing to the generated Android project. The version code is the commit count.
-- App icon, adaptive icon, splash and Appstore icons (`docs/store/`) drawn from the app's monkey by `scripts/make_icons.py`.
+- App icon, adaptive icon, splash, store icons and the Google Play feature graphic (`docs/store/`) drawn from the app's monkey by `scripts/make_icons.py`.
 - Appstore listing text, content rating answers and upload steps (`docs/store-listing.md`), and eight screenshots from the Fire tablet emulator (`docs/store/screenshots/`).
 - Backup of the upload key in a private, versioned, encrypted S3 bucket, with restore steps in `docs/building.md`.
 - Project facts rule (`.kiro/steering/project.md`): the repo is public, where the privacy policy is published, and how releases are numbered.
