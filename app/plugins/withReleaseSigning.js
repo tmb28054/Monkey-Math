@@ -1,5 +1,5 @@
 /**
- * Expo config plugin: sign release builds with the Monkey Math upload key and
+ * Expo config plugin: sign release builds with the Monkey Knows Math upload key and
  * take the Android version code from the build.
  *
  * `expo prebuild` regenerates the android folder, so these changes are applied

@@ -1,10 +1,10 @@
-# Monkey Math: Requirements
+# Monkey Knows Math: Requirements
 
 Status: Draft for review. Version 0.1, 2026-12-03.
 
 ## 1. Purpose
 
-Monkey Math is a tablet app that replaces math flash cards. A child can use it alone. The theme is monkeys learning math, with bananas as the teaching aid. The main target is Amazon Fire tablets. The app reports usage and progress to an AWS-hosted API, and the data appears on a CloudWatch dashboard.
+Monkey Knows Math is a tablet app that replaces math flash cards. A child can use it alone. The theme is monkeys learning math, with bananas as the teaching aid. The main target is Amazon Fire tablets. The app reports usage and progress to an AWS-hosted API, and the data appears on a CloudWatch dashboard.
 
 The first users are the owner's foster children. Publishing to the Amazon Appstore is a possible later step, so the design avoids anything that would block it.
 
@@ -31,12 +31,12 @@ On 2026-12-03 the level list grew from 17 to 21 levels by adding four story leve
 | 13 | Text | Correct spelling. All text and feedback are also spoken aloud. |
 | 14 | Animation | Use an existing animation framework, not hand-built engines. |
 | 15 | Audio | Sound effects and speech included. |
-| 16 | Name | Monkey Math |
+| 16 | Name | Monkey Knows Math (renamed from Monkey Math on 2026-12-06 because that name was taken) |
 | 17 | Backend | API Gateway, Lambda, DynamoDB, CloudFormation. |
 | 18 | Dashboard | CloudWatch Dashboard. |
 | 19 | Metrics | Per-user session time, daily time, success rate, per-level accuracy, average time per question, most-missed problems. |
 | 20 | AWS | Removed 2026-12-05. |
-| 21 | Repo | GitHub: `tmb28054/Monkey-Math` (moved from GitGateway on 2026-12-05). |
+| 21 | Repo | GitHub: `tmb28054/monkey-knows-math` (moved from GitGateway on 2026-12-05, renamed on 2026-12-06). |
 
 ## 3. Assumptions to confirm
 
@@ -91,7 +91,7 @@ These were not fully answered. The design uses these defaults until you say othe
 ### 5.4 Feedback and teaching animations
 
 - FR-17. A correct answer plays a short monkey celebration with spoken praise, such as "Good job! You're doing great!". Praise lines vary.
-- FR-18. A wrong answer plays the level's teaching animation, narrated aloud, then moves to the next problem. The tone is kind and encouraging. No buzzer sounds or negative scores are shown to the child.
+- FR-18. A wrong answer plays the level's teaching animation, narrated aloud. The last frame (the answer) stays on screen with a **Continue** button, and the next problem appears only when the child taps it (added 2026-12-06 after feedback that the lesson moved on too fast). The tone is kind and encouraging. No buzzer sounds or negative scores are shown to the child.
 - FR-19. The teaching animation depends on the level:
 
 | Levels | Wrong-answer animation |
@@ -114,7 +114,7 @@ These were not fully answered. The design uses these defaults until you say othe
 | 19 | Same style as level 17. |
 | 20 | Same style as level 16. |
 | 21 | The animation for the question's operation (level 16 or 17 style). |
-- FR-20. The child can skip a teaching animation by tapping, after a short minimum display time of 2 seconds.
+- FR-20. After 2 seconds the child can tap to skip to the lesson's last frame. Continue is still needed to move on.
 - FR-21. Animations use an animation framework (see the design).
 
 ### 5.5 Audio

@@ -86,7 +86,9 @@ export function ProfilesScreen({ profiles, onPick, onCreate, onDelete, onOpenSet
   if (profiles.length === 0 || adding) {
     return (
       <ScrollView contentContainerStyle={styles.screen}>
-        <Text style={styles.title}>Monkey Math</Text>
+        <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
+          Monkey Knows Math
+        </Text>
         <CreateForm
           onCreate={async (n, a) => {
             const problem = await onCreate(n, a);
@@ -103,7 +105,9 @@ export function ProfilesScreen({ profiles, onPick, onCreate, onDelete, onOpenSet
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
-      <Text style={styles.title}>Monkey Math</Text>
+      <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
+          Monkey Knows Math
+        </Text>
       <Text style={styles.subtitle}>Tap your monkey to play</Text>
       <View style={styles.grid}>
         {profiles.map((p, i) => (

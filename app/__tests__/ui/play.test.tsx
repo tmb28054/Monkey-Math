@@ -94,6 +94,9 @@ it('teaches after a wrong answer, then moves on', async () => {
   expect(screen.getByLabelText('Lesson. Tap to skip.')).toBeTruthy();
   expect((await stateOf(1)).answers).toBe(1);
   await advance(60_000);
+  // The lesson waits for the child before the next problem.
+  expect(screen.queryByText('1 + 1 = ?')).toBeNull();
+  await press('Continue');
   expect(screen.getByText('1 + 1 = ?')).toBeTruthy();
 });
 

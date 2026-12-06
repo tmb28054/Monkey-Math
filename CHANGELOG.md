@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-06
+
+### Changed
+- Renamed the app to **Monkey Knows Math** (the name Monkey Math was taken): app name, title screen, privacy policy, store listings, feature graphic and build file names. The package name, database, upload key and key backup keep their old internal names, so installed copies update in place and keep their progress.
+- The repository moved to https://github.com/tmb28054/monkey-knows-math, and the privacy policy link moved with it.
+- After a wrong answer, the lesson's last frame (the answer) now stays on screen with a **Continue** button, and the app says "Tap Continue when you are ready." The next problem appears only after Continue. Tapping during the lesson skips to the answer instead of straight to the next problem.
+
 ## [1.0.0] - 2026-12-05
 
 Major version: the parent dashboard and all cloud reporting were removed. The app now keeps everything on the tablet.

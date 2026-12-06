@@ -80,9 +80,10 @@ def _fake_project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[Any]:
     dist = tmp_path / "dist"
     monkeypatch.setattr(build_apk, "APP", app)
     monkeypatch.setattr(build_apk, "DIST", dist)
-    monkeypatch.setattr(build_apk, "APK_OUT", dist / "monkey-math.apk")
-    monkeypatch.setattr(build_apk, "RELEASE_APK", dist / "monkey-math-release.apk")
-    monkeypatch.setattr(build_apk, "RELEASE_AAB", dist / "monkey-math-release.aab")
+    monkeypatch.setattr(build_apk, "APK_OUT", dist / "monkey-knows-math.apk")
+    release = dist / "monkey-knows-math-release"
+    monkeypatch.setattr(build_apk, "RELEASE_APK", release.with_suffix(".apk"))
+    monkeypatch.setattr(build_apk, "RELEASE_AAB", release.with_suffix(".aab"))
     monkeypatch.setattr(build_apk, "toolchain_problems", lambda *_a: [])
     monkeypatch.setattr(
         build_apk, "run", lambda cmd, cwd, env=None: calls.append((list(cmd), env))
@@ -95,7 +96,7 @@ def test_debug_build_runs_steps_in_order(
 ) -> None:
     calls = _fake_project(tmp_path, monkeypatch)
     (out,) = build_apk.build()
-    assert out.name == "monkey-math.apk"
+    assert out.name == "monkey-knows-math.apk"
     assert out.read_bytes() == b"apk"
     assert [c[0][0] for c in calls] == ["npm", "npx", "./gradlew"]
     assert "--clean" in calls[1][0]
@@ -111,8 +112,8 @@ def test_release_build_signs_and_makes_an_aab(
     monkeypatch.setattr(build_apk.release_key, "load", lambda: key)
     monkeypatch.setattr(build_apk, "version_code", lambda: 42)
     apk, aab = build_apk.build(release=True)
-    assert apk.name == "monkey-math-release.apk"
-    assert aab.name == "monkey-math-release.aab"
+    assert apk.name == "monkey-knows-math-release.apk"
+    assert aab.name == "monkey-knows-math-release.aab"
     assert aab.read_bytes() == b"aab"
     assert calls[2][0] == ["./gradlew", "assembleRelease", "bundleRelease"]
     env = calls[2][1]

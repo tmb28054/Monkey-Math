@@ -7,12 +7,12 @@ the console's limits at the time of writing; the console shows a counter.
 
 | Field | Value |
 |-------|-------|
-| App title | Monkey Math |
-| App SKU | monkey-math |
+| App title | Monkey Knows Math |
+| App SKU | monkey-knows-math |
 | Category | Education → Math (also suitable: Kids → Learning) |
 | Package name | `net.botthouse.monkeymath` |
 | Contact email | topaz@topazhome.net |
-| Privacy policy URL | https://github.com/tmb28054/Monkey-Math/blob/main/docs/privacy-policy.md |
+| Privacy policy URL | https://github.com/tmb28054/monkey-knows-math/blob/main/docs/privacy-policy.md |
 
 ## Short description
 
@@ -20,14 +20,14 @@ the console's limits at the time of writing; the console shows a counter.
 
 ## Long description
 
-> Monkey Math turns math flash cards into a friendly game a child can play alone.
+> Monkey Knows Math turns math flash cards into a friendly game a child can play alone.
 >
 > Pick a monkey, choose a level, and type the answer on a big number pad. Every
 > question is read aloud, so early readers can play too. Get it right and the
 > monkeys cheer. Get it wrong and a monkey shows how the problem works, using
 > bananas, number-line hops, factor trees, or an easier problem with the same
-> answer. Then it is on to the next one. There is no timer and nothing is taken
-> away for a wrong answer.
+> answer. When the child is ready, they tap Continue for the next one. There is no
+> timer and nothing is taken away for a wrong answer.
 >
 > 21 levels grow with your child:
 > • Adding and taking away to 10, then to 20 with bunches of 10 bananas
@@ -60,7 +60,7 @@ the console's limits at the time of writing; the console shows a counter.
 
 ## Release notes (first release)
 
-> Monkey Math 1.0: 21 levels from adding to 10 up to dividing to 50, story problems, read-aloud questions, and banana lessons that show how each problem works.
+> Monkey Knows Math 1.1: 21 levels from adding to 10 up to dividing to 50, story problems, read-aloud questions, and banana lessons that show how each problem works.
 
 ## Content rating questionnaire
 
@@ -93,11 +93,11 @@ sexual content). Then:
 
 ## Upload
 
-Upload `dist/monkey-math-release.aab` (or `dist/monkey-math-release.apk`) built with
+Upload `dist/monkey-knows-math-release.aab` (or `dist/monkey-knows-math-release.apk`) built with
 `python scripts/build_apk.py --release`. Each new upload must have a higher version
 code; the build script uses the commit count, so build from a newer commit.
 
 ## Privacy policy URL
 
 The repo is public, so the policy is linked straight from GitHub:
-https://github.com/tmb28054/Monkey-Math/blob/main/docs/privacy-policy.md
+https://github.com/tmb28054/monkey-knows-math/blob/main/docs/privacy-policy.md

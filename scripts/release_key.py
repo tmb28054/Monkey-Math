@@ -1,4 +1,4 @@
-"""Create and load the Monkey Math upload (release signing) key.
+"""Create and load the Monkey Knows Math upload (release signing) key.
 
 Usage:
     python scripts/release_key.py create   # once, then back up the folder
@@ -27,7 +27,7 @@ from pathlib import Path
 
 LOG = logging.getLogger("release_key")
 ALIAS = "monkeymath"
-DNAME = "CN=Topaz Bott, O=Monkey Math"
+DNAME = "CN=Topaz Bott, O=Monkey Knows Math"
 # About 27 years. Stores ask for keys valid well beyond the app's life.
 VALIDITY_DAYS = "10000"
 
@@ -178,7 +178,9 @@ def main(argv: list[str] | None = None) -> int:
         Process exit code.
     """
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    parser = argparse.ArgumentParser(description="Manage the Monkey Math upload key.")
+    parser = argparse.ArgumentParser(
+        description="Manage the Monkey Knows Math upload key."
+    )
     parser.add_argument("action", choices=["create", "show"])
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:

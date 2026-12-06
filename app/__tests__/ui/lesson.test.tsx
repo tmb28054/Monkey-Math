@@ -5,7 +5,7 @@ import * as sfx from '../../src/audio/sfx';
 import { Frame, Visual } from '../../src/lessons';
 import { avatarById } from '../../src/ui/avatars';
 import { Celebration } from '../../src/ui/Celebration';
-import { LessonPlayer, MIN_VIEW_MS } from '../../src/ui/LessonPlayer';
+import { CONTINUE_PROMPT, LessonPlayer, MIN_VIEW_MS } from '../../src/ui/LessonPlayer';
 import { colors } from '../../src/ui/theme';
 import { StoryText, VisualView } from '../../src/ui/visuals';
 import { flatStyle, ofType } from './tree';
@@ -154,23 +154,44 @@ describe('LessonPlayer', () => {
     jest.mocked(Speech.speak).mockClear();
     playSfx.mockClear();
   });
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => {
+    jest.useRealTimers();
+    // Back to a voice that finishes at once (see setup.ts).
+    jest.mocked(Speech.speak).mockImplementation((_t, options) => options?.onDone?.());
+  });
 
   const advance = (ms: number) => act(async () => {
     await jest.advanceTimersByTimeAsync(ms);
   });
 
-  it('reads the intro, then each frame, then finishes', async () => {
+  it('reads the intro and each frame, then waits for Continue', async () => {
     const onDone = jest.fn();
     await render(<LessonPlayer lesson={frames} avatar={MONKEY} intro="Nice try!" onDone={onDone} />);
     await advance(0);
     expect(screen.getByText('First')).toBeTruthy();
     expect(jest.mocked(Speech.speak).mock.calls.map((c) => c[0])).toEqual(['Nice try!', 'first frame']);
     expect(playSfx).toHaveBeenCalledWith('hop');
+    expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
     await advance(700);
     expect(screen.getByText('Second')).toBeTruthy();
-    expect(onDone).not.toHaveBeenCalled();
     await advance(700);
+    // The answer stays up; nothing moves on by itself.
+    expect(screen.getByText('Second')).toBeTruthy();
+    expect(screen.queryByText('Tap to skip')).toBeNull();
+    expect(jest.mocked(Speech.speak).mock.calls.at(-1)?.[0]).toBe(CONTINUE_PROMPT);
+    await advance(60_000);
+    expect(onDone).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('only moves on once, even if Continue is tapped twice', async () => {
+    const onDone = jest.fn();
+    await render(<LessonPlayer lesson={frames} avatar={MONKEY} intro="Hi" onDone={onDone} />);
+    await advance(2000);
+    const go = screen.getByRole('button', { name: 'Continue' });
+    await fireEvent.press(go);
+    await fireEvent.press(go);
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
@@ -180,18 +201,24 @@ describe('LessonPlayer', () => {
     expect(screen.getByText('Watch this')).toBeTruthy();
   });
 
-  it('ignores taps for the first two seconds, then skips', async () => {
+  it('a tap skips to the answer after two seconds, and Continue still moves on', async () => {
     const onDone = jest.fn();
+    jest.mocked(Speech.speak).mockImplementation(() => undefined); // a slow voice
     await render(<LessonPlayer lesson={frames} avatar={MONKEY} intro="Hi" onDone={onDone} />);
     const lesson = screen.getByLabelText('Lesson. Tap to skip.');
     await fireEvent.press(lesson);
-    expect(onDone).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
     await advance(MIN_VIEW_MS);
     await fireEvent.press(lesson);
-    expect(onDone).toHaveBeenCalledTimes(1);
-    // The lesson keeps playing in the background but never finishes twice.
-    await advance(5000);
-    await fireEvent.press(lesson);
+    expect(screen.getByText('Second')).toBeTruthy();
+    expect(screen.getByLabelText('Lesson finished')).toBeTruthy();
+    // Tapping the picture again does nothing; only Continue moves on.
+    await fireEvent.press(screen.getByLabelText('Lesson finished'));
+    expect(onDone).not.toHaveBeenCalled();
+    // The narration that was cut short never jumps back to an earlier frame.
+    await advance(30_000);
+    expect(screen.getByText('Second')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 

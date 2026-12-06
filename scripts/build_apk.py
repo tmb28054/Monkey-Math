@@ -1,4 +1,4 @@
-"""Build Monkey Math for Fire tablets.
+"""Build Monkey Knows Math for Fire tablets.
 
 Usage:
     python scripts/build_apk.py [--install]   # debug-signed APK for sideloading
@@ -8,11 +8,12 @@ Needs a JDK (17 or newer) and the Android SDK (``ANDROID_HOME``).
 
 The default build is signed with the shared Android debug key, so it updates
 the copy already sideloaded on the family tablets. It lands in
-``dist/monkey-math.apk``. With ``--install`` it is also pushed to a tablet
+``dist/monkey-knows-math.apk``. With ``--install`` it is also pushed to a tablet
 connected over USB or Wi-Fi debugging using ``adb``.
 
 ``--release`` signs with the upload key made by ``scripts/release_key.py`` and
-writes ``dist/monkey-math-release.apk`` and ``dist/monkey-math-release.aab``.
+writes ``dist/monkey-knows-math-release.apk`` and
+``dist/monkey-knows-math-release.aab``.
 Its version code is the number of commits on the current branch, so every
 release build from a newer commit gets a higher number, as the Appstore needs.
 """
@@ -36,9 +37,9 @@ LOG = logging.getLogger("build_apk")
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
 DIST = ROOT / "dist"
-APK_OUT = DIST / "monkey-math.apk"
-RELEASE_APK = DIST / "monkey-math-release.apk"
-RELEASE_AAB = DIST / "monkey-math-release.aab"
+APK_OUT = DIST / "monkey-knows-math.apk"
+RELEASE_APK = DIST / "monkey-knows-math-release.apk"
+RELEASE_AAB = DIST / "monkey-knows-math-release.aab"
 
 
 class BuildError(RuntimeError):
@@ -213,7 +214,7 @@ def main(argv: list[str] | None = None) -> int:
         Process exit code.
     """
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    parser = argparse.ArgumentParser(description="Build Monkey Math for Android.")
+    parser = argparse.ArgumentParser(description="Build Monkey Knows Math for Android.")
     parser.add_argument(
         "--install", action="store_true", help="adb install the APK after building"
     )

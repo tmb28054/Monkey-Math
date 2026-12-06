@@ -30,10 +30,11 @@ This part needs a real tablet. It has not been run. Tick each item and note the 
 - [ ] Levels 14-15: factor tree rows appear, primes are green.
 - [ ] Levels 16-21: the working appears line by line (for example 14 x 5 becomes 7 x 10, and 70 / 5 becomes 140 / 10).
 - [ ] Animations stay smooth (about 30 fps or better) on a Fire HD 8.
-- [ ] Tapping to skip only works after about 2 seconds.
+- [ ] Tapping to skip only works after about 2 seconds, and jumps to the answer.
+- [ ] After every lesson the answer stays up with a **Continue** button; the next problem appears only after tapping it.
 
 ## Offline and privacy
 - [ ] Airplane mode: every screen and level works.
 - [ ] Settings shows "Nothing is sent anywhere" and the Privacy button opens the full policy, which scrolls.
 - [ ] Removing a monkey deletes it. Creating a monkey with the same name starts at level 1.
-- [ ] Tablet settings, Apps, Monkey Math, Permissions: nothing to allow or deny. The APK only has basic permissions that need no prompt (audio settings, vibrate, keep awake).
+- [ ] Tablet settings, Apps, Monkey Knows Math, Permissions: nothing to allow or deny. The APK only has basic permissions that need no prompt (audio settings, vibrate, keep awake).

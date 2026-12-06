@@ -1,4 +1,4 @@
-# Monkey Math: Design
+# Monkey Knows Math: Design
 
 Status: Draft for review. Version 0.1, 2026-12-03. Read `requirements.md` first. Requirement IDs (FR-n, NFR-n, A-n) refer to that file.
 
@@ -29,9 +29,9 @@ Everything the app needs and saves is on the tablet. The Android build blocks th
 | Local storage | `expo-sqlite` | Atomic writes for answers and progress, simple queries. |
 | Unit tests | Jest for the engine, stories, lessons, store and privacy checks; pytest for the Python scripts | NFR-8. |
 | Scripts | Python (APK build, sound generation) | Global project rule. |
-| Repo | `tmb28054/Monkey-Math` on GitHub | Owner decision. |
+| Repo | `tmb28054/monkey-knows-math` on GitHub | Owner decision. |
 
-The local folder is named `learn-math-firetablet-app`. The app name shown to the user is **Monkey Math**.
+The local folder is named `learn-math-firetablet-app`. The app name shown to the user is **Monkey Knows Math**.
 
 ## 3. Repository layout
 

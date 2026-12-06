@@ -1,4 +1,4 @@
-# Monkey Math user guide
+# Monkey Knows Math user guide
 
 ## For children
 
@@ -6,7 +6,7 @@
 2. Pick a level. The glowing one is next. Locked levels open when you finish the one before.
 3. Listen to the question (tap **Hear it** to hear it again), tap the number pad and press **Go**.
 4. Every right answer fills a banana at the top. Fill all 11 to finish the level.
-5. If you miss one, a monkey shows you how the problem works with bananas, number-line hops or a factor tree, and then you get the next problem. There is no timer and no score taken away.
+5. If you miss one, a monkey shows you how the problem works with bananas, number-line hops or a factor tree, and then you tap **Continue** when you are ready for the next problem. There is no timer and no score taken away.
 
 Levels 7, 8, 12 and 13 are short stories, such as "Milo picks 3 bananas...". The monkey reads the story out loud, and you type the answer.
 

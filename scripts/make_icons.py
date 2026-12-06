@@ -1,4 +1,4 @@
-"""Draw the Monkey Math icons from the same monkey and banana the app uses.
+"""Draw the Monkey Knows Math icons from the same monkey and banana the app uses.
 
 Usage:
     python scripts/make_icons.py
@@ -123,9 +123,10 @@ FEATURE_DENSITY = 144
 FEATURE_FONT = Path("/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf")
 # (text, point size, colour, x, y) for the feature graphic's words.
 FEATURE_TEXT: list[tuple[str, int, str, int, int]] = [
-    ("Monkey Math", 80, BANANA, 420, 230),
-    ("Math practice with monkeys", 36, "#FFFFFF", 424, 300),
-    ("and bananas", 36, "#FFFFFF", 424, 348),
+    ("Monkey Knows", 76, BANANA, 420, 175),
+    ("Math", 76, BANANA, 420, 255),
+    ("Math practice with monkeys", 34, "#FFFFFF", 424, 325),
+    ("and bananas", 34, "#FFFFFF", 424, 370),
 ]
 
 
