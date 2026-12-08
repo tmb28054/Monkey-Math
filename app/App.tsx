@@ -153,7 +153,7 @@ export default function App() {
   if (failed) {
     return (
       <View style={styles.center}>
-        <Text style={styles.errorTitle}>Oops, Monkey Knows Math could not start.</Text>
+        <Text style={styles.errorTitle}>Oops, Oban Learns Math could not start.</Text>
         <Text style={styles.errorBody}>{failed}</Text>
       </View>
     );

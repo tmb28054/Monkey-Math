@@ -1,10 +1,10 @@
-# Monkey Knows Math: Requirements
+# Oban Learns Math: Requirements
 
 Status: Draft for review. Version 0.1, 2026-12-03.
 
 ## 1. Purpose
 
-Monkey Knows Math is a tablet app that replaces math flash cards. A child can use it alone. The theme is monkeys learning math, with bananas as the teaching aid. The main target is Amazon Fire tablets. The app reports usage and progress to an AWS-hosted API, and the data appears on a CloudWatch dashboard.
+Oban Learns Math is a tablet app that replaces math flash cards. A child can use it alone. The theme is monkeys learning math, with bananas as the teaching aid. The main target is Amazon Fire tablets. The app reports usage and progress to an AWS-hosted API, and the data appears on a CloudWatch dashboard.
 
 The first users are the owner's foster children. Publishing to the Amazon Appstore is a possible later step, so the design avoids anything that would block it.
 
@@ -31,12 +31,12 @@ On 2026-12-03 the level list grew from 17 to 21 levels by adding four story leve
 | 13 | Text | Correct spelling. All text and feedback are also spoken aloud. |
 | 14 | Animation | Use an existing animation framework, not hand-built engines. |
 | 15 | Audio | Sound effects and speech included. |
-| 16 | Name | Monkey Knows Math (renamed from Monkey Math on 2026-12-06 because that name was taken) |
+| 16 | Name | Oban Learns Math (2026-12-06: Monkey Math was rejected by Amazon as resembling another company's title, then Monkey Knows Math was judged too close to it) |
 | 17 | Backend | API Gateway, Lambda, DynamoDB, CloudFormation. |
 | 18 | Dashboard | CloudWatch Dashboard. |
 | 19 | Metrics | Per-user session time, daily time, success rate, per-level accuracy, average time per question, most-missed problems. |
 | 20 | AWS | Removed 2026-12-05. |
-| 21 | Repo | GitHub: `tmb28054/monkey-knows-math` (moved from GitGateway on 2026-12-05, renamed on 2026-12-06). |
+| 21 | Repo | GitHub: `tmb28054/Monkey-Math` (moved from GitGateway on 2026-12-05, renamed on 2026-12-06). |
 
 ## 3. Assumptions to confirm
 

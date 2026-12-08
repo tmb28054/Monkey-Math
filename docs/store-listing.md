@@ -7,12 +7,12 @@ the console's limits at the time of writing; the console shows a counter.
 
 | Field | Value |
 |-------|-------|
-| App title | Monkey Knows Math |
-| App SKU | monkey-knows-math |
+| App title | Oban Learns Math |
+| App SKU | monkey-math (the existing Amazon entry; SKUs cannot be changed and only you see it) |
 | Category | Education → Math (also suitable: Kids → Learning) |
 | Package name | `net.botthouse.monkeymath` |
 | Contact email | topaz@topazhome.net |
-| Privacy policy URL | https://github.com/tmb28054/monkey-knows-math/blob/main/docs/privacy-policy.md |
+| Privacy policy URL | https://github.com/tmb28054/Monkey-Math/blob/main/docs/privacy-policy.md |
 
 ## Short description
 
@@ -20,7 +20,7 @@ the console's limits at the time of writing; the console shows a counter.
 
 ## Long description
 
-> Monkey Knows Math turns math flash cards into a friendly game a child can play alone.
+> Oban Learns Math turns math flash cards into a friendly game a child can play alone.
 >
 > Pick a monkey, choose a level, and type the answer on a big number pad. Every
 > question is read aloud, so early readers can play too. Get it right and the
@@ -60,7 +60,7 @@ the console's limits at the time of writing; the console shows a counter.
 
 ## Release notes (first release)
 
-> Monkey Knows Math 1.1: 21 levels from adding to 10 up to dividing to 50, story problems, read-aloud questions, and banana lessons that show how each problem works.
+> Oban Learns Math 1.2: 21 levels from adding to 10 up to dividing to 50, story problems, read-aloud questions, and banana lessons that show how each problem works.
 
 ## Content rating questionnaire
 
@@ -93,11 +93,11 @@ sexual content). Then:
 
 ## Upload
 
-Upload `dist/monkey-knows-math-release.aab` (or `dist/monkey-knows-math-release.apk`) built with
+Upload `dist/oban-learns-math-release.aab` (or `dist/oban-learns-math-release.apk`) built with
 `python scripts/build_apk.py --release`. Each new upload must have a higher version
 code; the build script uses the commit count, so build from a newer commit.
 
 ## Privacy policy URL
 
 The repo is public, so the policy is linked straight from GitHub:
-https://github.com/tmb28054/monkey-knows-math/blob/main/docs/privacy-policy.md
+https://github.com/tmb28054/Monkey-Math/blob/main/docs/privacy-policy.md

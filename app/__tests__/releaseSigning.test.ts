@@ -56,7 +56,7 @@ describe('release signing plugin', () => {
   });
 
   it('plugs into expo prebuild', () => {
-    const result = plugin({ name: 'Monkey Knows Math' }) as { applied: { modResults: { contents: string } } };
+    const result = plugin({ name: 'Oban Learns Math' }) as { applied: { modResults: { contents: string } } };
     expect(result.applied.modResults.contents).toContain(plugin.MARKER);
   });
 

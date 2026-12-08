@@ -1,18 +1,18 @@
-# Monkey Knows Math: project facts
+# Oban Learns Math: project facts
 
 ## Repository
 
-- The repo is **public** on GitHub: https://github.com/tmb28054/monkey-knows-math (remote `origin`, branch `main`).
-- The app was renamed from *Monkey Math* to **Monkey Knows Math** on 2026-12-06 (the first name was taken). The old repo `tmb28054/Monkey-Math` is no longer used.
+- The repo is **public** on GitHub: https://github.com/tmb28054/Monkey-Math (remote `origin`, branch `main`).
+- The app is **Oban Learns Math** (renamed 2026-12-06). *Monkey Math* was rejected by Amazon for resembling Huntar Company's "Monkey Math School Sunshine", and *Monkey Knows Math* was too close. Do not use "Monkey Math" or the name "Milo" (their mascot) anywhere. The repo `tmb28054/monkey-knows-math` is no longer used.
 - Internal identifiers keep the old name on purpose and must not change: package `net.botthouse.monkeymath`, database `monkeymath.db`, key folder `~/.monkeymath/`, key alias `monkeymath`, and the S3 key backup bucket.
-- Push over SSH (`git@github.com:tmb28054/monkey-knows-math.git`). HTTPS has no saved login on the owner's Mac.
+- Push over SSH (`git@github.com:tmb28054/Monkey-Math.git`). HTTPS has no saved login on the owner's Mac.
 - Because the repo is public, never commit secrets, API keys, account IDs, signing keys or passwords, or children's real names.
   The release upload key lives in `~/.monkeymath/` and must stay out of the repo.
 
 ## Public links
 
 - Privacy policy (used for the Amazon Appstore listing):
-  https://github.com/tmb28054/monkey-knows-math/blob/main/docs/privacy-policy.md
+  https://github.com/tmb28054/Monkey-Math/blob/main/docs/privacy-policy.md
   Keep `docs/privacy-policy.md` and `app/src/privacy.ts` identical (a test checks this).
 
 ## Releases

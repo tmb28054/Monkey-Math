@@ -50,7 +50,7 @@ describe('starting up', () => {
     startApp.mockRejectedValueOnce(new Error('disk is full'));
     await render(<App />);
     await act(async () => undefined);
-    expect(screen.getByText('Oops, Monkey Knows Math could not start.')).toBeTruthy();
+    expect(screen.getByText('Oops, Oban Learns Math could not start.')).toBeTruthy();
     expect(screen.getByText('disk is full')).toBeTruthy();
   });
 

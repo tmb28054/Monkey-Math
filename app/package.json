@@ -1,6 +1,6 @@
 {
-  "name": "monkey-knows-math-app",
-  "version": "1.1.0",
+  "name": "oban-learns-math-app",
+  "version": "1.2.0",
   "private": true,
   "license": "MIT",
   "scripts": {

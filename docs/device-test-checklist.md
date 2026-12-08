@@ -37,4 +37,4 @@ This part needs a real tablet. It has not been run. Tick each item and note the 
 - [ ] Airplane mode: every screen and level works.
 - [ ] Settings shows "Nothing is sent anywhere" and the Privacy button opens the full policy, which scrolls.
 - [ ] Removing a monkey deletes it. Creating a monkey with the same name starts at level 1.
-- [ ] Tablet settings, Apps, Monkey Knows Math, Permissions: nothing to allow or deny. The APK only has basic permissions that need no prompt (audio settings, vibrate, keep awake).
+- [ ] Tablet settings, Apps, Oban Learns Math, Permissions: nothing to allow or deny. The APK only has basic permissions that need no prompt (audio settings, vibrate, keep awake).

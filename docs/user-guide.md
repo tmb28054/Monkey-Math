@@ -1,4 +1,4 @@
-# Monkey Knows Math user guide
+# Oban Learns Math user guide
 
 ## For children
 

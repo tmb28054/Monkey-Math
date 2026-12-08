@@ -1,4 +1,4 @@
-# Monkey Knows Math Documentation
+# Oban Learns Math Documentation
 
 - [Requirements](requirements.md): decisions, assumptions, functional and non-functional requirements, level definitions.
 - [Design](design.md): architecture, app design, test strategy, delivery status.

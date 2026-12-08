@@ -15,7 +15,7 @@ cd app && npm install
 Needs JDK 17+, the Android SDK (`ANDROID_HOME`), Node 20+.
 
 ```bash
-python scripts/build_apk.py       # writes dist/monkey-knows-math.apk
+python scripts/build_apk.py       # writes dist/oban-learns-math.apk
 python scripts/build_apk.py --install   # also installs over adb
 ```
 
@@ -41,7 +41,7 @@ The script stops with a clear message if Java or the Android SDK is missing. The
    python scripts/build_apk.py --release
    ```
 
-   This writes `dist/monkey-knows-math-release.aab` and `dist/monkey-knows-math-release.apk`, signed
+   This writes `dist/oban-learns-math-release.aab` and `dist/oban-learns-math-release.apk`, signed
    with the upload key. The Android version code is the commit count, so each release
    must come from a newer commit than the last one uploaded. The version name comes
    from `app/app.json` (`expo.version`).
@@ -88,7 +88,7 @@ Icons are drawn from the same monkey and banana as the app and need ImageMagick.
 
 1. On the tablet: Settings, Device Options, tap "Serial Number" 7 times if Developer Options is hidden, then enable ADB debugging. Also allow installs from unknown sources.
 2. Connect with USB (or `adb connect <tablet-ip>:5555`).
-3. `adb install -r dist/monkey-knows-math.apk`
+3. `adb install -r dist/oban-learns-math.apk`
 
 ## Run on a computer while developing
 

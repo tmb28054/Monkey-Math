@@ -1,5 +1,5 @@
 /**
- * The Monkey Knows Math privacy policy, shown in the app (Settings, Privacy).
+ * The Oban Learns Math privacy policy, shown in the app (Settings, Privacy).
  * docs/privacy-policy.md must contain the same text: a test checks this.
  * Change both together, and update EFFECTIVE_DATE.
  */
@@ -12,13 +12,13 @@ export interface PolicySection {
   paragraphs: string[];
 }
 
-export const PRIVACY_TITLE = 'Monkey Knows Math Privacy Policy';
+export const PRIVACY_TITLE = 'Oban Learns Math Privacy Policy';
 
 export const PRIVACY_SECTIONS: PolicySection[] = [
   {
     heading: 'Summary',
     paragraphs: [
-      'Monkey Knows Math does not collect, send, or share any information. Everything the app saves stays on the tablet it is installed on. The app has no ads, no analytics, no accounts, and no in-app purchases, and it does not connect to the internet.',
+      'Oban Learns Math does not collect, send, or share any information. Everything the app saves stays on the tablet it is installed on. The app has no ads, no analytics, no accounts, and no in-app purchases, and it does not connect to the internet.',
     ],
   },
   {
@@ -43,13 +43,13 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
   {
     heading: 'Children',
     paragraphs: [
-      "Monkey Knows Math is made for children. Because the app collects no personal information from anyone, it does not need a parent's consent to collect data under the Children's Online Privacy Protection Act (COPPA) or similar laws. We encourage parents to help children choose a nickname rather than a full name.",
+      "Oban Learns Math is made for children. Because the app collects no personal information from anyone, it does not need a parent's consent to collect data under the Children's Online Privacy Protection Act (COPPA) or similar laws. We encourage parents to help children choose a nickname rather than a full name.",
     ],
   },
   {
     heading: 'Deleting information',
     paragraphs: [
-      'To delete one profile and all of its progress, press and hold that monkey on the first screen and choose Remove. To delete everything the app has saved, uninstall Monkey Knows Math or clear its data in the tablet settings.',
+      'To delete one profile and all of its progress, press and hold that monkey on the first screen and choose Remove. To delete everything the app has saved, uninstall Oban Learns Math or clear its data in the tablet settings.',
     ],
   },
   {
@@ -60,7 +60,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
   },
   {
     heading: 'Contact',
-    paragraphs: [`Monkey Knows Math is made by Topaz Bott. Questions about this policy: ${CONTACT_EMAIL}`],
+    paragraphs: [`Oban Learns Math is made by Topaz Bott. Questions about this policy: ${CONTACT_EMAIL}`],
   },
 ];
 

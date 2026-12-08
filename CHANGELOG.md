@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-06
+
 ### Changed
+- Renamed the app to **Oban Learns Math**. Amazon rejected "Monkey Math" as resembling another company's title ("Monkey Math School Sunshine"), and "Monkey Knows Math" was too close to it. App name, title screen, privacy policy, listings, feature graphic and build file names are updated; internal identifiers are unchanged.
+- The repository is back at https://github.com/tmb28054/Monkey-Math, which is also the app's website and privacy policy location.
 - Renamed the story character Milo to Oban, so the app does not share a character name with another monkey math series. Screenshots no longer show a "Milo" profile.
 
 ## [1.1.0] - 2026-12-06

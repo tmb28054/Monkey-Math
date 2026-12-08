@@ -87,7 +87,7 @@ export function ProfilesScreen({ profiles, onPick, onCreate, onDelete, onOpenSet
     return (
       <ScrollView contentContainerStyle={styles.screen}>
         <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
-          Monkey Knows Math
+          Oban Learns Math
         </Text>
         <CreateForm
           onCreate={async (n, a) => {
@@ -106,7 +106,7 @@ export function ProfilesScreen({ profiles, onPick, onCreate, onDelete, onOpenSet
   return (
     <ScrollView contentContainerStyle={styles.screen}>
       <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
-          Monkey Knows Math
+          Oban Learns Math
         </Text>
       <Text style={styles.subtitle}>Tap your monkey to play</Text>
       <View style={styles.grid}>

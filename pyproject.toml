@@ -1,7 +1,7 @@
 [project]
-name = "monkey-knows-math-tools"
-version = "1.1.0"
-description = "Build helpers for the Monkey Knows Math app"
+name = "oban-learns-math-tools"
+version = "1.2.0"
+description = "Build helpers for the Oban Learns Math app"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "Topaz Bott" }]

@@ -1,15 +1,15 @@
 # Google Play listing
 
-Everything to enter in the Google Play Console for Monkey Knows Math 1.1.0.
+Everything to enter in the Google Play Console for Oban Learns Math 1.2.0.
 Labels in the console change from time to time; look for the nearest match.
 
 ## Build to upload
 
 | Item | Value |
 |------|-------|
-| File | `dist/monkey-knows-math-release.aab` (build with `python scripts/build_apk.py --release`) |
+| File | `dist/oban-learns-math-release.aab` (build with `python scripts/build_apk.py --release`) |
 | Package name | `net.botthouse.monkeymath` (kept from before the rename; users never see it; permanent once uploaded) |
-| Version | 1.1.0, version code = commit count (printed by the build) |
+| Version | 1.2.0, version code = commit count (printed by the build) |
 | Target API | 36 (Android 16), as Play requires for new apps |
 | 16 KB page sizes | Supported: all 22 arm64 native libraries are 16 KB aligned (checked 2026-12-06) |
 | App signing | **Play App Signing, Google-generated key.** The key in `~/.monkeymath/` is the **upload key** (the same key as for Amazon). SHA-256 `23:8C:15:A5:84:DE:1F:32:10:34:68:1B:6B:71:BB:11:AD:62:EA:A7:89:A9:E5:1F:BE:5B:FF:38:8F:25:9E:A8` |
@@ -18,7 +18,7 @@ Labels in the console change from time to time; look for the nearest match.
 
 | Field | Value |
 |-------|-------|
-| App name | Monkey Knows Math |
+| App name | Oban Learns Math |
 | Default language | English (United States) |
 | App or game | App |
 | Free or paid | Free |
@@ -26,7 +26,7 @@ Labels in the console change from time to time; look for the nearest match.
 
 ## Main store listing
 
-**App name:** `Monkey Knows Math`
+**App name:** `Oban Learns Math`
 
 **Short description** (80 characters max; this is 77):
 
@@ -54,7 +54,7 @@ Leave the promo video empty.
 | App category | Education |
 | Tags | Math, Learning, Kids (pick the closest offered) |
 | Email | topaz@topazhome.net |
-| Website | https://github.com/tmb28054/monkey-knows-math |
+| Website | https://github.com/tmb28054/Monkey-Math |
 | Phone | Leave empty |
 | External marketing | Off is fine |
 
@@ -62,7 +62,7 @@ Leave the promo video empty.
 
 | Section | Answer |
 |---------|--------|
-| Privacy policy | https://github.com/tmb28054/monkey-knows-math/blob/main/docs/privacy-policy.md |
+| Privacy policy | https://github.com/tmb28054/Monkey-Math/blob/main/docs/privacy-policy.md |
 | App access | All functionality is available without special access (no login) |
 | Ads | No, the app does not contain ads |
 | Content rating | Start the IARC questionnaire. Email topaz@topazhome.net. Category: **Reference, News, or Educational**. Answer **No** to every question about violence, fear, sexuality, language, drugs, gambling, user interaction, sharing location, purchases and unrestricted internet. Expected rating: Everyone / PEGI 3. |
@@ -92,7 +92,7 @@ in for 14 days in a row** before they can publish to Production.
 1. Testing → Closed testing → Create track (for example "Family testers").
 2. Testers: create an email list, or a Google Group, with 15 or more Google accounts.
    Testers need an Android phone or tablet **with Google Play** (Fire tablets do not have it).
-3. Create a release on that track, upload the AAB, release name `1.1.0 (<version code>)`, and paste the
+3. Create a release on that track, upload the AAB, release name `1.2.0 (<version code>)`, and paste the
    release notes from [store-listing.md](store-listing.md#release-notes-first-release).
 4. Send testers the **opt-in link** from the track's Testers tab. Each must open it, choose
    **Become a tester**, then install from Play and play for a while.

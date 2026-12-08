@@ -1,4 +1,4 @@
-# Monkey Knows Math
+# Oban Learns Math
 
 A math-practice app for Amazon Fire tablets that replaces flash cards. Monkeys learn math, and bananas show children how a problem works when they miss it. Everything stays on the tablet: the app collects nothing and does not use the internet ([privacy policy](docs/privacy-policy.md)).
 
