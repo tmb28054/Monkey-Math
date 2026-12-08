@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-06
+
+### Added
+- "Oban goes to Math School": a 25-second story that plays every time the app starts, with a Skip button the whole time. Oban (the blue-cap monkey) wakes up in his tree, grabs his backpack and a banana, hops along the vines to the Math School treehouse, is welcomed by the teacher, and says "Let's learn together!". It is drawn and animated in code, narrated by the tablet's voice, and adds no video file. The story is data in `app/src/intro/script.ts`.
+
 ## [1.2.0] - 2026-12-06
 
 ### Changed

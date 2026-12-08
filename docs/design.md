@@ -57,6 +57,8 @@ learn-math-firetablet-app/
 
 ### 4.1 Screens
 
+0. **Intro story** (every start): "Oban goes to Math School", about 25 seconds, Skip button always visible. Scenes, captions and Oban's positions are data in `src/intro/script.ts`; `ui/IntroScene.tsx` draws them with SVG and Reanimated and reads each caption aloud. The database opens while it plays.
+
 1. **Profiles.** Large avatar tiles, an "add monkey" tile. Long-press a tile for delete (FR-4).
 2. **Level map.** A jungle path with 21 stops. Completed levels show a banana medal. Locked levels are dimmed. The current level pulses.
 3. **Play.** Question on top, the child's answer in a box, number pad at the bottom (landscape: pad on the right). A speaker button repeats the question. A progress row of 11 bananas fills as the child gets answers right.

@@ -8,6 +8,7 @@ import { Startup, errorMessage, startApp } from './src/services';
 import { LevelState, Profile, StoreError } from './src/store/store';
 import { Monkey } from './src/ui/art';
 import { AVATARS } from './src/ui/avatars';
+import { IntroScene } from './src/ui/IntroScene';
 import { LevelMapScreen } from './src/ui/LevelMapScreen';
 import { PlayScreen } from './src/ui/PlayScreen';
 import { ProfilesScreen } from './src/ui/ProfilesScreen';
@@ -126,10 +127,14 @@ function MonkeyMath({ services, profiles: initialProfiles, sfxOn: initialSfx, sp
   );
 }
 
-/** Opens the database, then shows the app. Shows a message if that fails. */
+/**
+ * Plays "Oban goes to Math School" at every start while the database opens,
+ * then shows the app. Shows a message if opening the database fails.
+ */
 export default function App() {
   const [startup, setStartup] = useState<Startup | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  const [introDone, setIntroDone] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -150,6 +155,16 @@ export default function App() {
     };
   }, []);
 
+  if (!introDone) {
+    return (
+      <SafeAreaProvider>
+        <SafeAreaView style={styles.root}>
+          <StatusBar style="dark" />
+          <IntroScene onDone={() => setIntroDone(true)} />
+        </SafeAreaView>
+      </SafeAreaProvider>
+    );
+  }
   if (failed) {
     return (
       <View style={styles.center}>

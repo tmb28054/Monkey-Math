@@ -5,6 +5,7 @@
 This part needs a real tablet. It has not been run. Tick each item and note the tablet model and Fire OS version.
 
 ## Install and start
+- [ ] The Oban story plays at every start, is read aloud, and Skip works at any moment.
 - [ ] APK installs with `adb install -r`.
 - [ ] App starts in under 5 seconds and shows the profile screen.
 - [ ] Rotating the tablet keeps the screen usable in portrait and landscape, and mid-question input is not lost.

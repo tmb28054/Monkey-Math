@@ -33,16 +33,28 @@ async function startWith(names: string[] = [], settings = { sfxOn: true, speechO
   });
   const view = await render(<App />);
   await act(async () => undefined);
+  await skipIntro();
   return view;
 }
 
 const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
+/** The Oban story plays at every start; these tests skip it. */
+const skipIntro = () => press('Skip');
 
 describe('starting up', () => {
-  it('shows a loading monkey until the database is open', async () => {
+  it('plays the Oban story first, while the database opens', async () => {
     const wait = deferred<services.Startup>();
     startApp.mockReturnValueOnce(wait.promise);
     await render(<App />);
+    expect(screen.getByLabelText('Oban goes to Math School')).toBeTruthy();
+    expect(startApp).toHaveBeenCalled();
+  });
+
+  it('shows a loading monkey after the story if the database is still opening', async () => {
+    const wait = deferred<services.Startup>();
+    startApp.mockReturnValueOnce(wait.promise);
+    await render(<App />);
+    await skipIntro();
     expect(screen.getByLabelText('Loading')).toBeTruthy();
   });
 
@@ -50,6 +62,7 @@ describe('starting up', () => {
     startApp.mockRejectedValueOnce(new Error('disk is full'));
     await render(<App />);
     await act(async () => undefined);
+    await skipIntro();
     expect(screen.getByText('Oops, Oban Learns Math could not start.')).toBeTruthy();
     expect(screen.getByText('disk is full')).toBeTruthy();
   });
