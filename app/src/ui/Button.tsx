@@ -13,6 +13,8 @@ interface Props {
   fontSize?: number;
   silent?: boolean;
   accessibilityLabel?: string;
+  /** For choice buttons: tells screen readers which option is chosen. */
+  selected?: boolean;
 }
 
 const BG = {
@@ -38,11 +40,13 @@ export function Button({
   fontSize = 24,
   silent = false,
   accessibilityLabel,
+  selected,
 }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled, selected }}
       disabled={disabled}
       onPress={() => {
         if (!silent) {

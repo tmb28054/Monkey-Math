@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-07
+
+### Added
+- A setting for each child: Oban's story plays **Every time**, **Once a day** or **Never**. Grown-ups choose it in Settings (press and hold the gear), where every monkey is listed with the three choices. New monkeys start on Every time. Once a day follows the tablet's calendar, and skipping the story counts as seeing it.
+
+### Changed
+- Oban's story now plays after a child taps their monkey (or creates one), instead of when the app starts, so it can follow that child's setting.
+- Tablets updating from an earlier version keep all monkeys and progress; the two new profile columns are added on start-up.
+
 ## [1.3.0] - 2026-12-06
 
 ### Added

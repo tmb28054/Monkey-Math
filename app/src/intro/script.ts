@@ -1,5 +1,5 @@
 /**
- * "Oban goes to Math School": the short story that plays every time the app starts.
+ * "Oban goes to Math School": the short story that plays after a child picks their monkey (see schedule.ts).
  * It is drawn in code (see app/src/ui/IntroScene.tsx), so it adds no video file.
  *
  * Positions are fractions of the stage (0 = left or top, 1 = right or bottom), and

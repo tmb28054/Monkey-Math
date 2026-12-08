@@ -1,6 +1,7 @@
 import { LEVEL_COUNT, REQUIRED_CORRECT } from '../engine/levels';
 import { Question } from '../engine/types';
-import { CLEANUP, Db, SCHEMA } from './db';
+import { DEFAULT_INTRO_MODE, IntroMode, parseIntroMode } from '../intro/schedule';
+import { ADDED_PROFILE_COLUMNS, CLEANUP, Db, SCHEMA } from './db';
 
 export const MAX_NICKNAME = 20;
 
@@ -11,6 +12,10 @@ export interface Profile {
   nickname: string;
   avatar: string;
   createdAt: number;
+  /** When this child sees the Oban story after picking their monkey. */
+  introMode: IntroMode;
+  /** The last day (YYYY-MM-DD) the child saw or skipped the story, or null. */
+  introSeenDay: string | null;
 }
 
 export interface LevelState {
@@ -31,7 +36,11 @@ interface ProfileRow {
   nickname: string;
   avatar: string;
   created_at: number;
+  intro_mode: string | null;
+  intro_seen_day: string | null;
 }
+
+const PROFILE_COLUMNS = 'id, nickname, avatar, created_at, intro_mode, intro_seen_day';
 
 interface LevelRow {
   level: number;
@@ -53,7 +62,18 @@ export class Store {
 
   async init(): Promise<void> {
     await this.db.exec(SCHEMA);
+    await this.addMissingColumns();
     await this.db.exec(CLEANUP);
+  }
+
+  /** Bring databases from older versions up to date without losing anything. */
+  private async addMissingColumns(): Promise<void> {
+    const have = new Set((await this.db.all<{ name: string }>('PRAGMA table_info(profile)')).map((c) => c.name));
+    for (const [name, definition] of ADDED_PROFILE_COLUMNS) {
+      if (!have.has(name)) {
+        await this.db.exec(`ALTER TABLE profile ADD COLUMN ${name} ${definition}`);
+      }
+    }
   }
 
   // ---- key/value -------------------------------------------------------
@@ -74,7 +94,7 @@ export class Store {
 
   async listProfiles(): Promise<Profile[]> {
     const rows = await this.db.all<ProfileRow>(
-      'SELECT id, nickname, avatar, created_at FROM profile WHERE deleted = 0 ORDER BY created_at, id',
+      `SELECT ${PROFILE_COLUMNS} FROM profile WHERE deleted = 0 ORDER BY created_at, id`,
     );
     return rows.map(toProfile);
   }
@@ -88,12 +108,29 @@ export class Store {
     if (existing.some((p) => p.nickname.toLowerCase() === name.toLowerCase())) {
       throw new StoreError('That name is already used on this tablet');
     }
-    const profile: Profile = { id: this.newId(), nickname: name, avatar, createdAt: this.now() };
+    const profile: Profile = {
+      id: this.newId(),
+      nickname: name,
+      avatar,
+      createdAt: this.now(),
+      introMode: DEFAULT_INTRO_MODE,
+      introSeenDay: null,
+    };
     await this.db.run(
       'INSERT INTO profile (id, nickname, avatar, created_at, deleted) VALUES (?, ?, ?, ?, 0)',
       [profile.id, profile.nickname, profile.avatar, profile.createdAt],
     );
     return profile;
+  }
+
+  /** Choose when this child sees the Oban story. */
+  async setIntroMode(profileId: string, mode: IntroMode): Promise<void> {
+    await this.db.run('UPDATE profile SET intro_mode = ? WHERE id = ?', [mode, profileId]);
+  }
+
+  /** Remember that the child saw (or skipped) the story today. */
+  async markIntroSeen(profileId: string, day: string): Promise<void> {
+    await this.db.run('UPDATE profile SET intro_seen_day = ? WHERE id = ?', [day, profileId]);
   }
 
   /** Delete a profile and all of its progress from the tablet. */
@@ -167,5 +204,12 @@ export class Store {
 }
 
 function toProfile(row: ProfileRow): Profile {
-  return { id: row.id, nickname: row.nickname, avatar: row.avatar, createdAt: row.created_at };
+  return {
+    id: row.id,
+    nickname: row.nickname,
+    avatar: row.avatar,
+    createdAt: row.created_at,
+    introMode: parseIntroMode(row.intro_mode),
+    introSeenDay: row.intro_seen_day,
+  };
 }

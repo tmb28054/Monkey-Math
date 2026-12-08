@@ -175,10 +175,13 @@ describe('on-device database', () => {
 describe('services', () => {
   it('opens the store with random ids', async () => {
     expect(newId()).toBe('uuid-1');
-    fakeSqlite.getAllAsync.mockResolvedValueOnce([]);
+    // A database from before 1.4.0: the story columns are added on start-up.
+    fakeSqlite.getAllAsync.mockResolvedValueOnce([{ name: 'id' }]).mockResolvedValueOnce([]);
     const services = await createServices();
     expect(fakeSqlite.execAsync).toHaveBeenCalledWith(expect.stringContaining('CREATE TABLE IF NOT EXISTS profile'));
     expect(fakeSqlite.execAsync).toHaveBeenCalledWith(expect.stringContaining('DROP TABLE IF EXISTS outbox'));
+    expect(fakeSqlite.execAsync).toHaveBeenCalledWith("ALTER TABLE profile ADD COLUMN intro_mode TEXT NOT NULL DEFAULT 'always'");
+    expect(fakeSqlite.execAsync).toHaveBeenCalledWith('ALTER TABLE profile ADD COLUMN intro_seen_day TEXT');
     expect(await services.store.listProfiles()).toEqual([]);
     fakeSqlite.getAllAsync.mockResolvedValueOnce([]);
     const created = await services.store.createProfile('Bobo', 'monkey-1');
@@ -190,20 +193,28 @@ describe('services', () => {
 
 describe('startApp', () => {
   it('applies saved settings and loads profiles', async () => {
+    const columns = [{ name: 'intro_mode' }, { name: 'intro_seen_day' }];
     fakeSqlite.getAllAsync
+      .mockResolvedValueOnce(columns)
       .mockResolvedValueOnce([{ value: '0' }])
       .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ id: 'p', nickname: 'Bobo', avatar: 'monkey-1', created_at: 5 }]);
+      .mockResolvedValueOnce([
+        { id: 'p', nickname: 'Bobo', avatar: 'monkey-1', created_at: 5, intro_mode: 'never', intro_seen_day: null },
+      ]);
     const startup = await startApp();
     expect(startup.sfxOn).toBe(false);
     expect(startup.speechOn).toBe(true);
-    expect(startup.profiles).toEqual([{ id: 'p', nickname: 'Bobo', avatar: 'monkey-1', createdAt: 5 }]);
+    expect(fakeSqlite.execAsync).not.toHaveBeenCalledWith(expect.stringContaining('ALTER TABLE'));
+    expect(startup.profiles).toEqual([
+      { id: 'p', nickname: 'Bobo', avatar: 'monkey-1', createdAt: 5, introMode: 'never', introSeenDay: null },
+    ]);
     playSfx('tap');
     expect(player.play).not.toHaveBeenCalled();
   });
 
   it('turns speech off when saved that way', async () => {
     fakeSqlite.getAllAsync
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([{ value: '0' }])
       .mockResolvedValueOnce([]);

@@ -8,6 +8,7 @@ import { Startup, errorMessage, startApp } from './src/services';
 import { LevelState, Profile, StoreError } from './src/store/store';
 import { Monkey } from './src/ui/art';
 import { AVATARS } from './src/ui/avatars';
+import { IntroMode, localDay, shouldPlayIntro } from './src/intro/schedule';
 import { IntroScene } from './src/ui/IntroScene';
 import { LevelMapScreen } from './src/ui/LevelMapScreen';
 import { PlayScreen } from './src/ui/PlayScreen';
@@ -19,6 +20,7 @@ export const CREATE_FAILED = 'Something went wrong. Please try again.';
 
 type Screen =
   | { name: 'profiles' }
+  | { name: 'intro'; profile: Profile }
   | { name: 'map'; profile: Profile }
   | { name: 'play'; profile: Profile; level: number };
 
@@ -42,6 +44,27 @@ function MonkeyMath({ services, profiles: initialProfiles, sfxOn: initialSfx, sp
     setScreen({ name: 'play', profile, level });
   };
 
+  /** A child picked their monkey: play the Oban story if their setting says so. */
+  const pick = async (profile: Profile) => {
+    if (shouldPlayIntro(profile.introMode, profile.introSeenDay, localDay(Date.now()))) {
+      setScreen({ name: 'intro', profile });
+    } else {
+      await showMap(profile);
+    }
+  };
+
+  const introDone = async (profile: Profile) => {
+    // Watching or skipping both count as today's showing.
+    await store.markIntroSeen(profile.id, localDay(Date.now()));
+    setProfiles(await store.listProfiles());
+    await showMap(profile);
+  };
+
+  const changeIntroMode = async (profileId: string, mode: IntroMode) => {
+    await store.setIntroMode(profileId, mode);
+    setProfiles(await store.listProfiles());
+  };
+
   const leaveProfile = async () => {
     setProfiles(await store.listProfiles());
     setScreen({ name: 'profiles' });
@@ -51,7 +74,7 @@ function MonkeyMath({ services, profiles: initialProfiles, sfxOn: initialSfx, sp
     try {
       const created = await store.createProfile(nickname, avatar);
       setProfiles(await store.listProfiles());
-      await showMap(created);
+      await pick(created);
       return null;
     } catch (err) {
       return err instanceof StoreError ? err.message : CREATE_FAILED;
@@ -79,12 +102,14 @@ function MonkeyMath({ services, profiles: initialProfiles, sfxOn: initialSfx, sp
     body = (
       <ProfilesScreen
         profiles={profiles}
-        onPick={(p) => void showMap(p)}
+        onPick={(p) => void pick(p)}
         onCreate={create}
         onDelete={(p) => void remove(p)}
         onOpenSettings={() => setSettingsOpen(true)}
       />
     );
+  } else if (screen.name === 'intro') {
+    body = <IntroScene onDone={() => void introDone(screen.profile)} />;
   } else if (screen.name === 'map') {
     body = (
       <LevelMapScreen
@@ -120,6 +145,8 @@ function MonkeyMath({ services, profiles: initialProfiles, sfxOn: initialSfx, sp
           speechOn={speechOn}
           onSfx={changeSfx}
           onSpeech={changeSpeech}
+          profiles={profiles}
+          onIntroMode={(id, mode) => void changeIntroMode(id, mode)}
           onClose={() => setSettingsOpen(false)}
         />
       </SafeAreaView>
@@ -127,14 +154,10 @@ function MonkeyMath({ services, profiles: initialProfiles, sfxOn: initialSfx, sp
   );
 }
 
-/**
- * Plays "Oban goes to Math School" at every start while the database opens,
- * then shows the app. Shows a message if opening the database fails.
- */
+/** Opens the database, then shows the app. Shows a message if that fails. */
 export default function App() {
   const [startup, setStartup] = useState<Startup | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
-  const [introDone, setIntroDone] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -155,16 +178,6 @@ export default function App() {
     };
   }, []);
 
-  if (!introDone) {
-    return (
-      <SafeAreaProvider>
-        <SafeAreaView style={styles.root}>
-          <StatusBar style="dark" />
-          <IntroScene onDone={() => setIntroDone(true)} />
-        </SafeAreaView>
-      </SafeAreaProvider>
-    );
-  }
   if (failed) {
     return (
       <View style={styles.center}>

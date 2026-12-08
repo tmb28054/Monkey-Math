@@ -5,6 +5,7 @@ import App, { CREATE_FAILED } from '../../App';
 import { seededRng } from '../../src/engine';
 import * as services from '../../src/services';
 import { Store } from '../../src/store/store';
+import { IntroMode, localDay } from '../../src/intro/schedule';
 import { memoryDb } from '../memoryDb';
 
 const startApp = jest.spyOn(services, 'startApp');
@@ -20,11 +21,19 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-async function startWith(names: string[] = [], settings = { sfxOn: true, speechOn: true }) {
+async function startWith(
+  names: string[] = [],
+  settings = { sfxOn: true, speechOn: true },
+  intro?: { mode: IntroMode; seenDay: string },
+) {
   store = new Store(memoryDb(), () => Date.now(), () => `id-${Math.random()}`);
   await store.init();
   for (const name of names) {
-    await store.createProfile(name, 'monkey-1');
+    const p = await store.createProfile(name, 'monkey-1');
+    if (intro) {
+      await store.setIntroMode(p.id, intro.mode);
+      await store.markIntroSeen(p.id, intro.seenDay);
+    }
   }
   startApp.mockResolvedValueOnce({
     services: { store, rng: seededRng(5) },
@@ -33,36 +42,32 @@ async function startWith(names: string[] = [], settings = { sfxOn: true, speechO
   });
   const view = await render(<App />);
   await act(async () => undefined);
-  await skipIntro();
   return view;
 }
 
 const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
-/** The Oban story plays at every start; these tests skip it. */
+/** The Oban story plays after a monkey is picked (by default); most tests skip it. */
 const skipIntro = () => press('Skip');
+const playAs = async (name: string) => {
+  await press(`Play as ${name}`);
+  await skipIntro();
+};
+const openSettings = () => fireEvent(screen.getByLabelText('Settings. Press and hold.'), 'longPress');
 
 describe('starting up', () => {
-  it('plays the Oban story first, while the database opens', async () => {
+  it('shows a loading monkey while the database opens', async () => {
     const wait = deferred<services.Startup>();
     startApp.mockReturnValueOnce(wait.promise);
     await render(<App />);
-    expect(screen.getByLabelText('Oban goes to Math School')).toBeTruthy();
-    expect(startApp).toHaveBeenCalled();
-  });
-
-  it('shows a loading monkey after the story if the database is still opening', async () => {
-    const wait = deferred<services.Startup>();
-    startApp.mockReturnValueOnce(wait.promise);
-    await render(<App />);
-    await skipIntro();
     expect(screen.getByLabelText('Loading')).toBeTruthy();
+    expect(screen.queryByLabelText('Oban goes to Math School')).toBeNull();
+    expect(startApp).toHaveBeenCalled();
   });
 
   it('explains when the app cannot start', async () => {
     startApp.mockRejectedValueOnce(new Error('disk is full'));
     await render(<App />);
     await act(async () => undefined);
-    await skipIntro();
     expect(screen.getByText('Oops, Oban Learns Math could not start.')).toBeTruthy();
     expect(screen.getByText('disk is full')).toBeTruthy();
   });
@@ -89,6 +94,8 @@ describe('using the app', () => {
     await startWith();
     await fireEvent.changeText(screen.getByLabelText('Nickname'), 'Kiki');
     await press("Let's go!");
+    expect(screen.getByLabelText('Oban goes to Math School')).toBeTruthy();
+    await skipIntro();
     expect(screen.getByText('Hi Kiki!')).toBeTruthy();
     expect((await store.listProfiles()).map((p) => p.nickname)).toEqual(['Kiki']);
   });
@@ -107,7 +114,7 @@ describe('using the app', () => {
 
   it('plays a level, goes back to the map, and switches monkey', async () => {
     await startWith(['Bobo']);
-    await press('Play as Bobo');
+    await playAs('Bobo');
     await press(/^Level 1,/);
     expect(screen.getByText('Level 1: Addition 0-9')).toBeTruthy();
     await press('Back');
@@ -125,7 +132,7 @@ describe('using the app', () => {
       await store.recordAnswer((bobo as { id: string }).id, question, true);
     }
     const next = jest.spyOn(require('../../src/engine/source').QuestionSource.prototype, 'next').mockReturnValue(question);
-    await press('Play as Bobo');
+    await playAs('Bobo');
     await press(/^Level 1,/);
     await press('2');
     await press('Go');
@@ -147,7 +154,7 @@ describe('using the app', () => {
 
   it('saves sound and speech settings', async () => {
     await startWith(['Bobo'], { sfxOn: false, speechOn: true });
-    await fireEvent(screen.getByLabelText('Settings. Press and hold.'), 'longPress');
+    await openSettings();
     expect(screen.getByLabelText('Sound effects').props.value).toBe(false);
     await fireEvent(screen.getByLabelText('Sound effects'), 'valueChange', true);
     await fireEvent(screen.getByLabelText('Read aloud'), 'valueChange', false);
@@ -161,5 +168,56 @@ describe('using the app', () => {
     expect(await store.getKv('speech_on')).toBe('1');
     await press('Close');
     expect(screen.queryByText('Settings')).toBeNull();
+  });
+});
+
+describe("Oban's story setting", () => {
+  const story = () => screen.queryByLabelText('Oban goes to Math School');
+
+  it('plays every time by default and remembers the day it was seen', async () => {
+    await startWith(['Bobo']);
+    await press('Play as Bobo');
+    expect(story()).toBeTruthy();
+    await skipIntro();
+    expect(screen.getByText('Hi Bobo!')).toBeTruthy();
+    const [bobo] = await store.listProfiles();
+    expect(bobo?.introSeenDay).toBe(localDay(Date.now()));
+    await press('Switch monkey');
+    await press('Play as Bobo');
+    expect(story()).toBeTruthy();
+  });
+
+  it('plays once a day: not again after it was seen today', async () => {
+    await startWith(['Bobo'], undefined, { mode: 'daily', seenDay: localDay(Date.now()) });
+    await press('Play as Bobo');
+    expect(story()).toBeNull();
+    expect(screen.getByText('Hi Bobo!')).toBeTruthy();
+  });
+
+  it('plays once a day: again on a new day', async () => {
+    await startWith(['Bobo'], undefined, { mode: 'daily', seenDay: '2000-01-01' });
+    await press('Play as Bobo');
+    expect(story()).toBeTruthy();
+  });
+
+  it('never plays when set to Never', async () => {
+    await startWith(['Bobo'], undefined, { mode: 'never', seenDay: '2000-01-01' });
+    await press('Play as Bobo');
+    expect(story()).toBeNull();
+    expect(screen.getByText('Hi Bobo!')).toBeTruthy();
+  });
+
+  it('is chosen per child in Settings and saved', async () => {
+    await startWith(['Bobo', 'Zuri']);
+    await openSettings();
+    await press('Zuri: Never');
+    await act(async () => undefined);
+    expect(screen.getByRole('button', { name: 'Zuri: Never' }).props.accessibilityState).toMatchObject({ selected: true });
+    const modes = Object.fromEntries((await store.listProfiles()).map((p) => [p.nickname, p.introMode]));
+    expect(modes).toEqual({ Bobo: 'always', Zuri: 'never' });
+    await press('Close');
+    await press('Play as Zuri');
+    expect(story()).toBeNull();
+    expect(screen.getByText('Hi Zuri!')).toBeTruthy();
   });
 });

@@ -69,7 +69,7 @@ describe('profiles', () => {
       CREATE INDEX outbox_unsent ON outbox (sent, created_at);
       INSERT INTO outbox VALUES ('e1', 'x', 'answer', '{}', 1, 0);
       INSERT INTO kv VALUES ('install_id', 'abc'), ('open_session', '{}'), ('sfx_on', '0');
-      INSERT INTO profile VALUES ('gone', 'Gone', 'm', 1, 1);
+      INSERT INTO profile (id, nickname, avatar, created_at, deleted) VALUES ('gone', 'Gone', 'm', 1, 1);
       INSERT INTO level_progress (profile_id, level, correct_count, answers) VALUES ('gone', 1, 3, 3);
     `);
     await h.store.init();
@@ -82,6 +82,50 @@ describe('profiles', () => {
     expect(gone[0]?.n).toBe(0);
     expect((await h.store.listProfiles()).map((p) => p.nickname)).toEqual(['Kept']);
     expect((await h.store.levelStates(kept.id))[0]?.correctCount).toBe(2);
+  });
+});
+
+describe("Oban's story setting", () => {
+  it('starts every new monkey on "every time", never seen', async () => {
+    const h = await harness();
+    const p = await h.store.createProfile('Bobo', 'm');
+    expect([p.introMode, p.introSeenDay]).toEqual(['always', null]);
+    expect((await h.store.listProfiles())[0]).toMatchObject({ introMode: 'always', introSeenDay: null });
+  });
+
+  it('saves the choice and the day seen for one child only', async () => {
+    const h = await harness();
+    const bobo = await h.store.createProfile('Bobo', 'm');
+    const zuri = await h.store.createProfile('Zuri', 'm');
+    await h.store.setIntroMode(zuri.id, 'daily');
+    await h.store.markIntroSeen(zuri.id, '2026-12-07');
+    const byName = Object.fromEntries((await h.store.listProfiles()).map((p) => [p.nickname, p]));
+    expect(byName.Zuri).toMatchObject({ id: zuri.id, introMode: 'daily', introSeenDay: '2026-12-07' });
+    expect(byName.Bobo).toMatchObject({ id: bobo.id, introMode: 'always', introSeenDay: null });
+  });
+
+  it('adds the story columns to a database from an older version, keeping its monkeys', async () => {
+    const db = memoryDb();
+    await db.exec(`
+      CREATE TABLE profile (id TEXT PRIMARY KEY, nickname TEXT NOT NULL, avatar TEXT NOT NULL,
+        created_at INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0);
+      INSERT INTO profile (id, nickname, avatar, created_at) VALUES ('old', 'Old', 'm', 1);
+    `);
+    const store = new Store(db, () => 2, () => 'new');
+    await store.init();
+    await store.init(); // a second start finds the columns already there
+    expect(await store.listProfiles()).toEqual([
+      { id: 'old', nickname: 'Old', avatar: 'm', createdAt: 1, introMode: 'always', introSeenDay: null },
+    ]);
+    await store.setIntroMode('old', 'never');
+    expect((await store.listProfiles())[0]?.introMode).toBe('never');
+  });
+
+  it('treats an unknown saved choice as "every time"', async () => {
+    const h = await harness();
+    const p = await h.store.createProfile('Bobo', 'm');
+    await h.db.run('UPDATE profile SET intro_mode = ? WHERE id = ?', ['sometimes', p.id]);
+    expect((await h.store.listProfiles())[0]?.introMode).toBe('always');
   });
 });
 

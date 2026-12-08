@@ -15,7 +15,9 @@ CREATE TABLE IF NOT EXISTS profile (
   nickname TEXT NOT NULL,
   avatar TEXT NOT NULL,
   created_at INTEGER NOT NULL,
-  deleted INTEGER NOT NULL DEFAULT 0
+  deleted INTEGER NOT NULL DEFAULT 0,
+  intro_mode TEXT NOT NULL DEFAULT 'always',
+  intro_seen_day TEXT
 );
 CREATE TABLE IF NOT EXISTS level_progress (
   profile_id TEXT NOT NULL,
@@ -44,3 +46,9 @@ DELETE FROM kv WHERE key IN ('install_id', 'open_session');
 DELETE FROM level_progress WHERE profile_id IN (SELECT id FROM profile WHERE deleted = 1);
 DELETE FROM profile WHERE deleted = 1;
 `;
+
+/** Columns added after the first release. Older databases get them on start-up. */
+export const ADDED_PROFILE_COLUMNS: ReadonlyArray<[name: string, definition: string]> = [
+  ['intro_mode', "TEXT NOT NULL DEFAULT 'always'"],
+  ['intro_seen_day', 'TEXT'],
+];

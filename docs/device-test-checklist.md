@@ -5,7 +5,8 @@
 This part needs a real tablet. It has not been run. Tick each item and note the tablet model and Fire OS version.
 
 ## Install and start
-- [ ] The Oban story plays at every start, is read aloud, and Skip works at any moment.
+- [ ] The Oban story plays after tapping a monkey, is read aloud, and Skip works at any moment.
+- [ ] In Settings, each monkey has Every time / Once a day / Never. Never stops the story for that child only; Once a day plays it the first time that day only.
 - [ ] APK installs with `adb install -r`.
 - [ ] App starts in under 5 seconds and shows the profile screen.
 - [ ] Rotating the tablet keeps the screen usable in portrait and landscape, and mid-question input is not lost.

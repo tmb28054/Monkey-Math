@@ -12,8 +12,8 @@ import { colors } from '../../src/ui/theme';
 import { flatStyle } from './tree';
 import * as speech from '../../src/audio/speech';
 
-const BOBO: Profile = { id: 'p1', nickname: 'Bobo', avatar: 'monkey-2', createdAt: 1 };
-const ZURI: Profile = { id: 'p2', nickname: 'Zuri', avatar: 'monkey-3', createdAt: 2 };
+const BOBO: Profile = { id: 'p1', nickname: 'Bobo', avatar: 'monkey-2', createdAt: 1, introMode: 'always', introSeenDay: null };
+const ZURI: Profile = { id: 'p2', nickname: 'Zuri', avatar: 'monkey-3', createdAt: 2, introMode: 'daily', introSeenDay: null };
 
 function states(done: number, partial = 0): LevelState[] {
   return Array.from({ length: LEVEL_COUNT }, (_, i) => ({
@@ -134,11 +134,33 @@ describe('ProfilesScreen', () => {
 });
 
 describe('SettingsModal', () => {
-  async function settings(visible = true) {
-    const handlers = { onSfx: jest.fn(), onSpeech: jest.fn(), onClose: jest.fn() };
-    await render(<SettingsModal visible={visible} sfxOn speechOn={false} {...handlers} />);
+  async function settings(profiles: Profile[] = []) {
+    const handlers = { onSfx: jest.fn(), onSpeech: jest.fn(), onClose: jest.fn(), onIntroMode: jest.fn() };
+    await render(<SettingsModal visible sfxOn speechOn={false} profiles={profiles} {...handlers} />);
     return handlers;
   }
+
+  it('has no story choices before any monkey is made', async () => {
+    await settings();
+    expect(screen.queryByText("Oban's story")).toBeNull();
+  });
+
+  it("lets a grown-up choose when each child sees Oban's story", async () => {
+    const h = await settings([BOBO, ZURI]);
+    expect(screen.getByText("Oban's story")).toBeTruthy();
+    expect(screen.getByText('Plays after a child taps their monkey.')).toBeTruthy();
+    const choice = (name: string) => screen.getByRole('button', { name });
+    expect(choice('Bobo: Every time').props.accessibilityState).toMatchObject({ selected: true });
+    expect(choice('Bobo: Once a day').props.accessibilityState).toMatchObject({ selected: false });
+    expect(choice('Zuri: Once a day').props.accessibilityState).toMatchObject({ selected: true });
+    expect(choice('Zuri: Never').props.accessibilityState).toMatchObject({ selected: false });
+    await fireEvent.press(choice('Zuri: Never'));
+    await fireEvent.press(choice('Bobo: Once a day'));
+    expect(h.onIntroMode.mock.calls).toEqual([
+      ['p2', 'never'],
+      ['p1', 'daily'],
+    ]);
+  });
 
   it('toggles sound and speech and says nothing is sent', async () => {
     const h = await settings();

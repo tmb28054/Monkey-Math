@@ -57,14 +57,14 @@ learn-math-firetablet-app/
 
 ### 4.1 Screens
 
-0. **Intro story** (every start): "Oban goes to Math School", about 25 seconds, Skip button always visible. Scenes, captions and Oban's positions are data in `src/intro/script.ts`; `ui/IntroScene.tsx` draws them with SVG and Reanimated and reads each caption aloud. The database opens while it plays.
+0. **Intro story** (after a child picks or creates their monkey): "Oban goes to Math School", about 25 seconds, Skip button always visible. Scenes, captions and Oban's positions are data in `src/intro/script.ts`; `ui/IntroScene.tsx` draws them with SVG and Reanimated and reads each caption aloud. Each profile has an intro mode (`always`, `daily`, `never`; default `always`). `src/intro/schedule.ts` decides whether to play it from the mode, the profile's last seen day and today's local date. Finishing or skipping it saves today as the seen day.
 
 1. **Profiles.** Large avatar tiles, an "add monkey" tile. Long-press a tile for delete (FR-4).
 2. **Level map.** A jungle path with 21 stops. Completed levels show a banana medal. Locked levels are dimmed. The current level pulses.
 3. **Play.** Question on top, the child's answer in a box, number pad at the bottom (landscape: pad on the right). A speaker button repeats the question. A progress row of 11 bananas fills as the child gets answers right.
 4. **Feedback overlay.** Celebration on correct answers. Teaching animation on wrong answers.
 5. **Level complete.** A bigger celebration, then back to the level map or on to the next level.
-6. **Settings** (gear, long-press): sound, speech, and the privacy policy.
+6. **Settings** (gear, long-press): sound, speech, the intro mode for each child, and the privacy policy.
 
 ### 4.2 Level engine (`src/engine`)
 
@@ -152,13 +152,14 @@ Banana scenes use bunches of 10 once a number reaches 10, so no scene shows more
 ### 4.5 Local storage (SQLite)
 
 ```
-profile(id TEXT PK, nickname TEXT, avatar TEXT, created_at INT, deleted INT)
+profile(id TEXT PK, nickname TEXT, avatar TEXT, created_at INT, deleted INT,
+        intro_mode TEXT DEFAULT 'always', intro_seen_day TEXT)   -- intro columns added in 1.4.0
 level_progress(profile_id, level INT, correct_count INT, completed INT, completed_at INT,
                PRIMARY KEY(profile_id, level))
 kv(key TEXT PK, value TEXT)          -- sound and speech settings
 ```
 
-Each answer and its level-progress change are written in one SQLite transaction. On start, the app removes data left by 0.1.0 (the upload queue, install id, open-session record and hidden profiles). Removing a monkey deletes it and its progress.
+Each answer and its level-progress change are written in one SQLite transaction. On start, the app removes data left by 0.1.0 (the upload queue, install id, open-session record and hidden profiles). It also adds any profile columns that older versions lack (`ADDED_PROFILE_COLUMNS` in `store/db.ts`, checked with `PRAGMA table_info`). Removing a monkey deletes it and its progress.
 
 ## 6. Build and release
 

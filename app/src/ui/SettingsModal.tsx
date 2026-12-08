@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { speechFailed } from '../audio/speech';
+import { INTRO_MODES, INTRO_MODE_LABELS, IntroMode } from '../intro/schedule';
 import { EFFECTIVE_DATE, PRIVACY_SECTIONS, PRIVACY_TITLE } from '../privacy';
+import { Profile } from '../store/store';
 import { Button } from './Button';
 import { colors, radius } from './theme';
 
@@ -11,7 +13,40 @@ interface Props {
   speechOn: boolean;
   onSfx: (on: boolean) => void;
   onSpeech: (on: boolean) => void;
+  profiles: Profile[];
+  onIntroMode: (profileId: string, mode: IntroMode) => void;
   onClose: () => void;
+}
+
+/** For each child: when they see "Oban goes to Math School" after picking their monkey. */
+function IntroChoices({ profiles, onIntroMode }: Pick<Props, 'profiles' | 'onIntroMode'>) {
+  return (
+    <View style={styles.introSection}>
+      <Text style={styles.heading}>Oban's story</Text>
+      <Text style={styles.body}>Plays after a child taps their monkey.</Text>
+      {profiles.map((p) => (
+        <View key={p.id} style={styles.childRow}>
+          <Text style={styles.childName} numberOfLines={1}>
+            {p.nickname}
+          </Text>
+          <View style={styles.choices}>
+            {INTRO_MODES.map((mode) => (
+              <Button
+                key={mode}
+                label={INTRO_MODE_LABELS[mode]}
+                accessibilityLabel={`${p.nickname}: ${INTRO_MODE_LABELS[mode]}`}
+                selected={p.introMode === mode}
+                tone={p.introMode === mode ? 'green' : 'plain'}
+                fontSize={15}
+                style={styles.choice}
+                onPress={() => onIntroMode(p.id, mode)}
+              />
+            ))}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
 }
 
 function PrivacyPolicy({ onBack }: { onBack: () => void }) {
@@ -39,7 +74,7 @@ function PrivacyPolicy({ onBack }: { onBack: () => void }) {
 }
 
 /** Grown-up settings, opened with a long press on the gear. */
-export function SettingsModal({ visible, sfxOn, speechOn, onSfx, onSpeech, onClose }: Props) {
+export function SettingsModal({ visible, sfxOn, speechOn, onSfx, onSpeech, profiles, onIntroMode, onClose }: Props) {
   const [showPolicy, setShowPolicy] = useState(false);
   const close = () => {
     setShowPolicy(false);
@@ -49,11 +84,11 @@ export function SettingsModal({ visible, sfxOn, speechOn, onSfx, onSpeech, onClo
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <View style={styles.backdrop}>
-        <View style={[styles.card, showPolicy && styles.cardTall]}>
+        <View style={styles.card}>
           {showPolicy ? (
             <PrivacyPolicy onBack={() => setShowPolicy(false)} />
           ) : (
-            <>
+            <ScrollView contentContainerStyle={styles.settingsBody}>
               <Text style={styles.title}>Settings</Text>
               <View style={styles.row}>
                 <Text style={styles.label}>Sound effects</Text>
@@ -66,12 +101,13 @@ export function SettingsModal({ visible, sfxOn, speechOn, onSfx, onSpeech, onClo
               {speechFailed() ? (
                 <Text style={styles.warn}>This tablet has no voice installed, so reading aloud is silent.</Text>
               ) : null}
+              {profiles.length > 0 ? <IntroChoices profiles={profiles} onIntroMode={onIntroMode} /> : null}
               <Text style={styles.body}>Progress is saved only on this tablet. Nothing is sent anywhere.</Text>
               <View style={styles.buttons}>
                 <Button label="Privacy" tone="yellow" onPress={() => setShowPolicy(true)} />
                 <Button label="Close" tone="green" onPress={close} />
               </View>
-            </>
+            </ScrollView>
           )}
         </View>
       </View>
@@ -90,8 +126,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 4,
     borderColor: colors.ink,
+    maxHeight: '90%',
   },
-  cardTall: { maxHeight: '90%' },
+  settingsBody: { gap: 12 },
+  introSection: { gap: 8, marginTop: 4 },
+  childRow: { gap: 6 },
+  childName: { fontSize: 20, fontWeight: '700', color: colors.ink },
+  choices: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  choice: { paddingHorizontal: 12, minWidth: 0 },
   title: { fontSize: 30, fontWeight: '900', color: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56 },
   label: { fontSize: 24, color: colors.ink },

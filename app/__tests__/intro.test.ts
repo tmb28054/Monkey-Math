@@ -1,3 +1,4 @@
+import { DEFAULT_INTRO_MODE, INTRO_MODES, INTRO_MODE_LABELS, localDay, parseIntroMode, shouldPlayIntro } from '../src/intro/schedule';
 import { INTRO_SCENES, OBAN_AVATAR_ID, TEACHER_AVATAR_ID, introLengthMs } from '../src/intro/script';
 import { AVATARS } from '../src/ui/avatars';
 
@@ -50,5 +51,37 @@ describe('Oban goes to Math School', () => {
     expect(ids).toContain(TEACHER_AVATAR_ID);
     expect(AVATARS.find((a) => a.id === OBAN_AVATAR_ID)?.accessory).toBe('cap');
     expect(OBAN_AVATAR_ID).not.toBe(TEACHER_AVATAR_ID);
+  });
+});
+
+describe('when the story plays', () => {
+  it('offers three choices with grown-up labels, "every time" first', () => {
+    expect(INTRO_MODES).toEqual(['always', 'daily', 'never']);
+    expect(DEFAULT_INTRO_MODE).toBe('always');
+    expect(INTRO_MODES.map((m) => INTRO_MODE_LABELS[m])).toEqual(['Every time', 'Once a day', 'Never']);
+  });
+
+  it('reads saved choices and falls back to "every time"', () => {
+    expect(parseIntroMode('daily')).toBe('daily');
+    expect(parseIntroMode('never')).toBe('never');
+    expect(parseIntroMode('always')).toBe('always');
+    expect(parseIntroMode('weekly')).toBe('always');
+    expect(parseIntroMode(null)).toBe('always');
+    expect(parseIntroMode(undefined)).toBe('always');
+  });
+
+  it('names the day on the tablet calendar, padded', () => {
+    expect(localDay(new Date(2026, 0, 5, 23, 59).getTime())).toBe('2026-01-05');
+    expect(localDay(new Date(2026, 11, 25, 0, 1).getTime())).toBe('2026-12-25');
+  });
+
+  it('decides from the choice and the day last seen', () => {
+    const today = '2026-12-07';
+    expect(shouldPlayIntro('always', today, today)).toBe(true);
+    expect(shouldPlayIntro('always', null, today)).toBe(true);
+    expect(shouldPlayIntro('never', null, today)).toBe(false);
+    expect(shouldPlayIntro('daily', null, today)).toBe(true);
+    expect(shouldPlayIntro('daily', '2026-12-06', today)).toBe(true);
+    expect(shouldPlayIntro('daily', today, today)).toBe(false);
   });
 });
