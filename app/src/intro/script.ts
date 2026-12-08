@@ -39,8 +39,8 @@ export interface IntroSceneData {
 export const OBAN_AVATAR_ID = 'monkey-3';
 export const TEACHER_AVATAR_ID = 'monkey-4';
 
-const IN_TREE: Pose = { x: 0.14, y: 0.3, size: 0.22 };
-const AT_HOME: Pose = { x: 0.24, y: 0.64, size: 0.26 };
+const IN_TREE: Pose = { x: 0.21, y: 0.3, size: 0.22 };
+const AT_HOME: Pose = { x: 0.34, y: 0.64, size: 0.26 };
 const AT_SCHOOL: Pose = { x: 0.56, y: 0.64, size: 0.26 };
 const CENTRE: Pose = { x: 0.5, y: 0.56, size: 0.4 };
 

@@ -33,15 +33,15 @@ function Background({ size, scene }: { size: Size; scene: IntroSceneData }) {
       <Circle cx={0.86 * w} cy={0.12 * h} r={0.08 * m} fill={colors.banana} />
       <Rect x={0} y={0.72 * h} width={w} height={0.28 * h} fill={colors.tone.result} />
       {/* Oban's home tree */}
-      <Rect x={0.09 * w} y={0.3 * h} width={0.09 * w} height={0.42 * h} fill={colors.brown} />
-      <Circle cx={0.135 * w} cy={0.26 * h} r={0.16 * m} fill={colors.green} />
-      <Circle cx={0.05 * w} cy={0.33 * h} r={0.1 * m} fill={colors.green} />
-      <Circle cx={0.23 * w} cy={0.33 * h} r={0.1 * m} fill={colors.green} />
+      <Rect x={0.165 * w} y={0.3 * h} width={0.09 * w} height={0.42 * h} fill={colors.brown} />
+      <Circle cx={0.21 * w} cy={0.26 * h} r={0.16 * m} fill={colors.green} />
+      <Circle cx={0.11 * w} cy={0.33 * h} r={0.1 * m} fill={colors.green} />
+      <Circle cx={0.31 * w} cy={0.33 * h} r={0.1 * m} fill={colors.green} />
       {scene.school ? (
         <>
           {/* Vines from home to school */}
           <Path
-            d={`M${0.2 * w} ${0.36 * h} Q${0.42 * w} ${0.62 * h} ${0.66 * w} ${0.36 * h}`}
+            d={`M${0.28 * w} ${0.36 * h} Q${0.47 * w} ${0.62 * h} ${0.66 * w} ${0.36 * h}`}
             stroke={colors.greenDark}
             strokeWidth={0.012 * m}
             fill="none"

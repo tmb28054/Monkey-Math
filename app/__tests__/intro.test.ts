@@ -26,7 +26,8 @@ describe('Oban goes to Math School', () => {
   it('keeps Oban on the stage and makes each scene start where the last ended', () => {
     INTRO_SCENES.forEach((scene, i) => {
       for (const pose of [scene.from, scene.to]) {
-        expect(pose.x - pose.size / 2).toBeGreaterThanOrEqual(0);
+        // Room on the left for the backpack, which hangs off Oban's side.
+        expect(pose.x - pose.size / 2 - 0.3 * pose.size).toBeGreaterThanOrEqual(0);
         expect(pose.x + pose.size / 2).toBeLessThanOrEqual(1);
         expect(pose.y).toBeGreaterThan(0);
         expect(pose.y).toBeLessThan(1);
