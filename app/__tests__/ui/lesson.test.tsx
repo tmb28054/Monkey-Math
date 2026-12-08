@@ -92,7 +92,7 @@ describe('VisualView', () => {
     await showVisual({
       kind: 'story',
       parts: [
-        { text: 'Milo has ', number: false },
+        { text: 'Oban has ', number: false },
         { text: '3', number: true },
         { text: ' bananas.', number: false },
       ],

@@ -8,7 +8,7 @@
 4. Every right answer fills a banana at the top. Fill all 11 to finish the level.
 5. If you miss one, a monkey shows you how the problem works with bananas, number-line hops or a factor tree, and then you tap **Continue** when you are ready for the next problem. There is no timer and no score taken away.
 
-Levels 7, 8, 12 and 13 are short stories, such as "Milo picks 3 bananas...". The monkey reads the story out loud, and you type the answer.
+Levels 7, 8, 12 and 13 are short stories, such as "Oban picks 3 bananas...". The monkey reads the story out loud, and you type the answer.
 
 Levels 14 and 15 work differently: tap the prime number tiles that multiply to make the number (for example 2, 2, 3 for 12), then press **Go**.
 

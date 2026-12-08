@@ -41,6 +41,16 @@ describe('story templates', () => {
     expect(new Set(NAMES).size).toBe(NAMES.length);
   });
 
+  it('does not use Milo, the mascot of another monkey math series', () => {
+    expect(NAMES).not.toContain('Milo');
+    expect(NAMES).toContain('Oban');
+    for (const kind of KINDS) {
+      for (const t of STORIES[kind]) {
+        expect(t.text).not.toMatch(/milo/i);
+      }
+    }
+  });
+
   it.each(KINDS)('%s templates mention both numbers', (kind) => {
     const needs = kind === 'div' ? [/\{t_item\}/, /\{d(_group)?\}/] : kind === 'mul' ? [/\{a_group\}/, /\{b_item\}/] : [/\{a_item\}/, /\{b_item\}/];
     for (const t of STORIES[kind]) {
@@ -56,7 +66,7 @@ describe('story templates', () => {
   it.each(KINDS)('%s templates render cleanly for every number', (kind) => {
     for (const t of STORIES[kind]) {
       for (const values of allValues(kind)) {
-        const parts = renderStory(t, values, 'Milo', 'Coco');
+        const parts = renderStory(t, values, 'Oban', 'Coco');
         const text = storyText(parts);
         expect(text).not.toMatch(/[{}]|undefined|NaN/);
         // Speech: no symbols the voice would read badly.
@@ -75,7 +85,7 @@ describe('story templates', () => {
     for (const t of STORIES[kind]) {
       const nouns = [t.item, t.group ?? ['group', 'groups']];
       for (const values of allValues(kind)) {
-        const parts = renderStory(t, values, 'Milo', 'Coco');
+        const parts = renderStory(t, values, 'Oban', 'Coco');
         parts.forEach((p, i) => {
           const next = parts[i + 1];
           if (!p.number || !next) {
@@ -100,20 +110,20 @@ describe('story templates', () => {
   });
 
   it('highlights the numbers as separate parts', () => {
-    const parts = renderStory(STORIES.add[0]!, { a: 3, b: 1 }, 'Milo', 'Coco');
+    const parts = renderStory(STORIES.add[0]!, { a: 3, b: 1 }, 'Oban', 'Coco');
     expect(storyText(parts)).toBe(
-      'Milo picks 3 bananas from a tree. Then Milo picks 1 banana more. How many bananas does Milo have now?',
+      'Oban picks 3 bananas from a tree. Then Oban picks 1 banana more. How many bananas does Oban have now?',
     );
     expect(parts.filter((p) => p.number).map((p) => p.text)).toEqual(['3', '1']);
   });
 
   it('fills friend and bare numbers', () => {
     const div = STORIES.div.find((t) => t.text.includes(' {d} '))!;
-    const text = storyText(renderStory(div, { t: 12, d: 3 }, 'Milo', 'Coco'));
+    const text = storyText(renderStory(div, { t: 12, d: 3 }, 'Oban', 'Coco'));
     expect(text).toContain('12');
     expect(text).toContain(' 3 ');
     const withFriend = STORIES.add[1]!;
-    expect(storyText(renderStory(withFriend, { a: 2, b: 2 }, 'Milo', 'Coco'))).toContain('Coco gives Milo 2 coconuts');
+    expect(storyText(renderStory(withFriend, { a: 2, b: 2 }, 'Oban', 'Coco'))).toContain('Coco gives Oban 2 coconuts');
   });
 
   it('rejects unknown placeholders', () => {

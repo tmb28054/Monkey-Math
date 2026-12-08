@@ -174,7 +174,7 @@ These were not fully answered. The design uses these defaults until you say othe
 
 For level 9, the sequence has 5 terms. The missing term can be in any position. X is chosen at random from 2-9, and the sequence starts at a multiple of X. The sequence never goes beyond 10 x X.
 
-Story levels (7, 8, 12, 13) use 1-9 instead of 0-9, because a zero reads oddly in a story ("Milo finds 0 shells"). Stories use invented animal characters, are read aloud, and are answered with the number pad. A count that can be 1 is always the object of a verb, so every template reads correctly for any number.
+Story levels (7, 8, 12, 13) use 1-9 instead of 0-9, because a zero reads oddly in a story ("Oban finds 0 shells"). Stories use invented animal characters, are read aloud, and are answered with the number pad. A count that can be 1 is always the object of a verb, so every template reads correctly for any number.
 
 ## 7. Non-functional requirements
 

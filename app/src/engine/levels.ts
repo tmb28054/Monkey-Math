@@ -242,7 +242,7 @@ function genPrime(rng: Rng, level: number, spec: PrimeSpec): Question {
 }
 
 /**
- * Story numbers. Zero reads oddly in a story ("Milo finds 0 shells"), so stories use 1-9.
+ * Story numbers. Zero reads oddly in a story ("Oban finds 0 shells"), so stories use 1-9.
  * Multiplication has 2-9 groups and division splits by 2-9, so sharing always makes sense.
  */
 function storyNumbers(rng: Rng, kind: StoryKind): { operands: number[]; values: Record<string, number>; answer: number } {

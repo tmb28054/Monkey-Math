@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Renamed the story character Milo to Oban, so the app does not share a character name with another monkey math series. Screenshots no longer show a "Milo" profile.
+
 ## [1.1.0] - 2026-12-06
 
 ### Changed

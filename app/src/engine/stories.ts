@@ -13,7 +13,7 @@ import { Rng, StoryPart } from './types';
  *   {group} {groups}       the group noun, singular or plural
  *
  * Grammar rule: a count that can be 1 is only ever the object of a verb
- * ("Milo eats 1 banana"), never the subject ("1 bananas are"), so every
+ * ("Oban eats 1 banana"), never the subject ("1 bananas are"), so every
  * template reads correctly for any number.
  *
  * Values by kind:
@@ -35,7 +35,7 @@ function s(text: string, item: [string, string], group?: [string, string]): Stor
 }
 
 export const NAMES: readonly string[] = [
-  'Milo', 'Coco', 'Bongo', 'Zuri', 'Kiki', 'Pip', 'Tumi', 'Lulu', 'Benny', 'Rosie',
+  'Oban', 'Coco', 'Bongo', 'Zuri', 'Kiki', 'Pip', 'Tumi', 'Lulu', 'Benny', 'Rosie',
   'Gus', 'Tilly', 'Ollie', 'Penny', 'Sami', 'Ruby', 'Jojo', 'Nala', 'Ziggy', 'Mango',
 ];
 
