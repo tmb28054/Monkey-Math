@@ -13,6 +13,7 @@ the console's limits at the time of writing; the console shows a counter.
 | Package name | `net.botthouse.monkeymath` |
 | Contact email | topaz@topazhome.net |
 | Privacy policy URL | https://github.com/tmb28054/Monkey-Math/blob/main/docs/privacy-policy.md |
+| Terms of Service URL (optional) | https://github.com/tmb28054/Monkey-Math/blob/main/docs/terms-of-service.md |
 
 ## Short description
 
