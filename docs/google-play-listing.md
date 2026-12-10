@@ -1,6 +1,6 @@
 # Google Play listing
 
-Everything to enter in the Google Play Console for Oban Learns Math 1.2.0.
+Everything to enter in the Google Play Console for Oban Learns Math 1.4.0.
 Labels in the console change from time to time; look for the nearest match.
 
 ## Build to upload
@@ -9,7 +9,7 @@ Labels in the console change from time to time; look for the nearest match.
 |------|-------|
 | File | `dist/oban-learns-math-release.aab` (build with `python scripts/build_apk.py --release`) |
 | Package name | `net.botthouse.monkeymath` (kept from before the rename; users never see it; permanent once uploaded) |
-| Version | 1.2.0, version code = commit count (printed by the build) |
+| Version | 1.4.0, version code = commit count (printed by the build) |
 | Target API | 36 (Android 16), as Play requires for new apps |
 | 16 KB page sizes | Supported: all 22 arm64 native libraries are 16 KB aligned (checked 2026-12-06) |
 | App signing | **Play App Signing, Google-generated key.** The key in `~/.monkeymath/` is the **upload key** (the same key as for Amazon). SHA-256 `23:8C:15:A5:84:DE:1F:32:10:34:68:1B:6B:71:BB:11:AD:62:EA:A7:89:A9:E5:1F:BE:5B:FF:38:8F:25:9E:A8` |
@@ -32,8 +32,31 @@ Labels in the console change from time to time; look for the nearest match.
 
 > Math practice for kids, with monkeys and bananas that show how problems work.
 
-**Full description** (4,000 max): use the long description in
-[store-listing.md](store-listing.md#long-description).
+**Full description** (4,000 max; this is 1487). Paste everything inside the box:
+
+```text
+Oban Learns Math turns math flash cards into a friendly game a child can play alone.
+
+Pick a monkey, choose a level, and type the answer on a big number pad. Every question is read aloud, so early readers can play too. Get it right and the monkeys cheer. Get it wrong and a monkey shows how the problem works, using bananas, number-line hops, factor trees, or an easier problem with the same answer. When the child is ready, they tap Continue for the next one. There is no timer and nothing is taken away for a wrong answer.
+
+Before playing, children can watch "Oban goes to Math School", a short animated story about Oban the monkey heading off to class. Grown-ups choose for each child whether it plays every time, once a day, or never.
+
+21 levels grow with your child:
+• Adding and taking away to 10, then to 20 with bunches of 10 bananas
+• Story problems for adding, taking away, multiplying and sharing
+• Counting by 2s up to 9s
+• Multiplying and dividing to 9 × 9
+• Breaking numbers into prime factors
+• Bigger multiplication and division, up to 50, with tricks like 14 × 5 = 7 × 10
+
+Eleven right answers finish a level and unlock the next one. Several children can share one tablet, each with their own monkey and progress.
+
+Made for families:
+• No ads, no in-app purchases, no accounts
+• Collects no personal information and never connects to the internet
+• Works anywhere, no Wi-Fi needed
+• Grown-up settings (press and hold the gear) for sounds, reading aloud, and Oban's story
+```
 
 **Graphics**
 
@@ -92,8 +115,14 @@ in for 14 days in a row** before they can publish to Production.
 1. Testing → Closed testing → Create track (for example "Family testers").
 2. Testers: create an email list, or a Google Group, with 15 or more Google accounts.
    Testers need an Android phone or tablet **with Google Play** (Fire tablets do not have it).
-3. Create a release on that track, upload the AAB, release name `1.2.0 (<version code>)`, and paste the
-   release notes from [store-listing.md](store-listing.md#release-notes-first-release).
+3. Create a release on that track, upload the AAB, release name `1.4.0 (<version code>)`, and paste these
+   release notes (500 max):
+
+   ```text
+   <en-US>
+   Oban Learns Math 1.4: 21 levels from adding to 10 up to dividing to 50, story problems, read-aloud questions, banana lessons, and "Oban goes to Math School", a short story grown-ups can set to play every time, once a day, or never for each child.
+   </en-US>
+   ```
 4. Send testers the **opt-in link** from the track's Testers tab. Each must open it, choose
    **Become a tester**, then install from Play and play for a while.
 5. After 14 days with 12 or more testers opted in, the Dashboard offers **Apply for
