@@ -5,7 +5,7 @@ import {
   primeFactors,
   seededRng,
 } from '../src/engine';
-import { bananaTenAdd, bananaTenSub } from '../src/lessons/bananas';
+import { bananaAdd, bananaCount, bananaSub, bananaTenAdd, bananaTenSub, isOrAre } from '../src/lessons/bananas';
 import { divBreak, mulBreak, primeTree } from '../src/lessons/breakdown';
 import { divCount, mulCount, skipCount } from '../src/lessons/counting';
 import { Frame, buildLesson } from '../src/lessons';
@@ -244,5 +244,33 @@ describe('division break-down', () => {
         expect(joined).toContain(String(q));
       }
     }
+  });
+});
+
+describe('banana wording', () => {
+  it('says "banana" for one and "bananas" for any other number', () => {
+    expect([0, 1, 2, 10].map(bananaCount)).toEqual(['0 bananas', '1 banana', '2 bananas', '10 bananas']);
+    expect([0, 1, 2].map(isOrAre)).toEqual(['are', 'is', 'are']);
+  });
+
+  it('never says "1 bananas" when adding', () => {
+    for (const lesson of [bananaAdd(1, 1), bananaTenAdd(1, 1)]) {
+      const all = lesson.map((f) => `${f.text} ${f.say}`).join(' | ');
+      expect(all).toContain('1 banana');
+      expect(all).toContain('Here is 1 banana.');
+      expect(all).toContain('And here is 1 more banana.');
+      expect(all).not.toMatch(/\b1 (more )?bananas/);
+    }
+    const many = bananaAdd(3, 4);
+    expect(many.map((f) => f.say).join(' ')).toContain('Here are 3 bananas. And here are 4 more bananas.');
+  });
+
+  it('never says "1 bananas are left" when subtracting', () => {
+    for (const lesson of [bananaSub(4, 3), bananaTenSub(14, 13)]) {
+      const all = lesson.map((f) => `${f.text} ${f.say}`).join(' | ');
+      expect(all).toContain('1 banana is left.');
+      expect(all).not.toMatch(/\b1 bananas/);
+    }
+    expect(bananaSub(5, 2).map((f) => f.say).join(' ')).toContain('3 bananas are left.');
   });
 });

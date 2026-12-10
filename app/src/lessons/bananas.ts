@@ -1,5 +1,15 @@
 import { BUNCH, Frame, Lesson, counted, ones } from './types';
 
+/** "1 banana", "2 bananas". */
+export function bananaCount(n: number): string {
+  return `${n} ${n === 1 ? 'banana' : 'bananas'}`;
+}
+
+/** "is" for one, "are" for any other number, so "Here is 1 banana" and "Here are 3 bananas". */
+export function isOrAre(n: number): string {
+  return n === 1 ? 'is' : 'are';
+}
+
 function bananasFrame(text: string, say: string, groups: Frame['visual']): Frame {
   return { text, say, visual: groups };
 }
@@ -8,11 +18,11 @@ function bananasFrame(text: string, say: string, groups: Frame['visual']): Frame
 export function bananaAdd(a: number, b: number): Lesson {
   const total = a + b;
   return [
-    bananasFrame(`${a} bananas`, `Here are ${a} bananas.`, {
+    bananasFrame(bananaCount(a), `Here ${isOrAre(a)} ${bananaCount(a)}.`, {
       kind: 'bananas',
       groups: [ones(a, String(a), 'a')],
     }),
-    bananasFrame(`${b} more bananas`, `And here are ${b} more bananas.`, {
+    bananasFrame(`${b} more ${b === 1 ? 'banana' : 'bananas'}`, `And here ${isOrAre(b)} ${b} more ${b === 1 ? 'banana' : 'bananas'}.`, {
       kind: 'bananas',
       groups: [ones(a, String(a), 'a'), ones(b, String(b), 'b')],
     }),
@@ -31,7 +41,7 @@ export function bananaAdd(a: number, b: number): Lesson {
 export function bananaSub(a: number, b: number): Lesson {
   const left = a - b;
   return [
-    bananasFrame(`${a} bananas`, `Here are ${a} bananas.`, {
+    bananasFrame(bananaCount(a), `Here ${isOrAre(a)} ${bananaCount(a)}.`, {
       kind: 'bananas',
       groups: [ones(a, String(a), 'a')],
     }),
@@ -39,7 +49,7 @@ export function bananaSub(a: number, b: number): Lesson {
       kind: 'bananas',
       groups: [ones(a, String(a), 'a', b)],
     }),
-    bananasFrame(`${a} - ${b} = ${left}`, `${left} bananas are left. ${a} minus ${b} equals ${left}.`, {
+    bananasFrame(`${a} - ${b} = ${left}`, `${bananaCount(left)} ${isOrAre(left)} left. ${a} minus ${b} equals ${left}.`, {
       kind: 'bananas',
       groups: [ones(left, String(left), 'result')],
     }),
@@ -50,11 +60,11 @@ export function bananaSub(a: number, b: number): Lesson {
 export function bananaTenAdd(a: number, b: number): Lesson {
   const total = a + b;
   const frames: Lesson = [
-    bananasFrame(`${a} bananas`, `Here are ${a} bananas.`, {
+    bananasFrame(bananaCount(a), `Here ${isOrAre(a)} ${bananaCount(a)}.`, {
       kind: 'bananas',
       groups: [counted(a, String(a), 'a')],
     }),
-    bananasFrame(`${b} more bananas`, `And here are ${b} more bananas.`, {
+    bananasFrame(`${b} more ${b === 1 ? 'banana' : 'bananas'}`, `And here ${isOrAre(b)} ${b} more ${b === 1 ? 'banana' : 'bananas'}.`, {
       kind: 'bananas',
       groups: [counted(a, String(a), 'a'), counted(b, String(b), 'b')],
     }),
@@ -76,7 +86,7 @@ export function bananaTenAdd(a: number, b: number): Lesson {
     parts.push(`${tens} ${tens === 1 ? 'bunch' : 'bunches'} of ${BUNCH}`);
   }
   if (rest > 0 || tens === 0) {
-    parts.push(`${rest} ${rest === 1 ? 'banana' : 'bananas'}`);
+    parts.push(bananaCount(rest));
   }
   frames.push(
     bananasFrame(`${a} + ${b} = ${total}`, `That is ${parts.join(' and ')}. ${a} plus ${b} equals ${total}.`, {
@@ -91,7 +101,7 @@ export function bananaTenAdd(a: number, b: number): Lesson {
 export function bananaTenSub(a: number, b: number): Lesson {
   const left = a - b;
   const frames: Lesson = [
-    bananasFrame(`${a} bananas`, `Here are ${a} bananas.`, {
+    bananasFrame(bananaCount(a), `Here ${isOrAre(a)} ${bananaCount(a)}.`, {
       kind: 'bananas',
       groups: [counted(a, String(a), 'a')],
     }),
@@ -130,7 +140,7 @@ export function bananaTenSub(a: number, b: number): Lesson {
     takeSingles = 0;
   }
   frames.push(
-    bananasFrame(`${a} - ${b} = ${left}`, `${left} bananas are left. ${a} minus ${b} equals ${left}.`, {
+    bananasFrame(`${a} - ${b} = ${left}`, `${bananaCount(left)} ${isOrAre(left)} left. ${a} minus ${b} equals ${left}.`, {
       kind: 'bananas',
       groups: [counted(left, String(left), 'result')],
     }),

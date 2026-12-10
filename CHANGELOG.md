@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Banana lessons said "1 more bananas", "Here are 1 bananas" and "1 bananas are left". They now say "1 more banana", "Here is 1 banana" and "1 banana is left", on screen and read aloud.
+
 ## [1.4.0] - 2026-12-07
 
 ### Added
