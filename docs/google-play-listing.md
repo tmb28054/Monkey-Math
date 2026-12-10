@@ -65,8 +65,11 @@ Made for families:
 | App icon | `docs/store/icon-512.png` | 512 × 512 PNG |
 | Feature graphic | `docs/store/feature-graphic.png` | 1024 × 500, required |
 | Phone screenshots | `docs/store/screenshots/phone/1-…8-….png` | 2-8, 1080 × 1920 |
-| 7-inch tablet screenshots | `docs/store/screenshots/tablet/1-…8-….png` | up to 8, 1200 × 1920 |
-| 10-inch tablet screenshots | the same tablet files | up to 8, 1200 × 1920 |
+| 7-inch tablet screenshots | `docs/store/screenshots/tablet-7in/1-…8-….png` | up to 8, 9:16, sides 320-3,840 px. These are 1080 × 1920 (Fire 7 size, 600 dp wide) |
+| 10-inch tablet screenshots | `docs/store/screenshots/tablet-10in/1-…8-….png` | up to 8, 9:16, sides 1,080-7,680 px. These are 1440 × 2560 (10-inch size, 823 dp wide) |
+
+The Fire tablet set in `docs/store/screenshots/tablet/` is 1200 × 1920 (10:16), which Play
+does not accept for tablets; keep it for Amazon.
 
 Leave the promo video empty.
 
