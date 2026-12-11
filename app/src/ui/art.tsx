@@ -1,5 +1,6 @@
 import React from 'react';
 import Svg, { Circle, Ellipse, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
+import { eyeShift } from '../intro/motion';
 import { Avatar } from './avatars';
 import { colors } from './theme';
 
@@ -9,6 +10,12 @@ interface MonkeyProps {
   avatar: Avatar;
   size?: number;
   mood?: Mood;
+  /** Cartoon style: a dark outline around the head and ears. */
+  outline?: boolean;
+  /** Where the eyes look, from -1 (left) to 1 (right). */
+  look?: number;
+  /** Eyes shut, for a blink. */
+  blink?: boolean;
 }
 
 function Mouth({ mood }: { mood: Mood }) {
@@ -77,28 +84,35 @@ function Accessory({ kind }: { kind: Avatar['accessory'] }) {
 }
 
 /** A monkey face. Drawn in code so it scales to any size. */
-export function Monkey({ avatar, size = 120, mood = 'happy' }: MonkeyProps) {
+export function Monkey({ avatar, size = 120, mood = 'happy', outline = false, look = 0, blink = false }: MonkeyProps) {
   // Kind brows rise towards the middle: gentle and caring. Brows that dip towards the middle look cross.
   const eyebrow = mood === 'kind' ? 'M31 39 L44 35 M69 39 L56 35' : null;
+  const line = outline ? { stroke: colors.ink, strokeWidth: 3 } : {};
+  const dx = eyeShift(look);
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
-      <Circle cx={14} cy={50} r={12} fill={avatar.fur} />
+      <Circle cx={14} cy={50} r={12} fill={avatar.fur} {...line} />
       <Circle cx={14} cy={50} r={6} fill={avatar.belly} />
-      <Circle cx={86} cy={50} r={12} fill={avatar.fur} />
+      <Circle cx={86} cy={50} r={12} fill={avatar.fur} {...line} />
       <Circle cx={86} cy={50} r={6} fill={avatar.belly} />
-      <Circle cx={50} cy={50} r={36} fill={avatar.fur} />
+      <Circle cx={50} cy={50} r={36} fill={avatar.fur} {...line} />
       <Ellipse cx={50} cy={60} rx={26} ry={22} fill={avatar.belly} />
-      {avatar.accessory !== 'glasses' ? (
+      {blink ? (
         <>
-          <Circle cx={38} cy={46} r={5} fill={colors.ink} />
-          <Circle cx={62} cy={46} r={5} fill={colors.ink} />
-          <Circle cx={39.5} cy={44.5} r={1.8} fill="#fff" />
-          <Circle cx={63.5} cy={44.5} r={1.8} fill="#fff" />
+          <Path d="M32 47 Q38 52 44 47" fill="none" stroke={colors.ink} strokeWidth={3} strokeLinecap="round" />
+          <Path d="M56 47 Q62 52 68 47" fill="none" stroke={colors.ink} strokeWidth={3} strokeLinecap="round" />
+        </>
+      ) : avatar.accessory !== 'glasses' ? (
+        <>
+          <Circle cx={38 + dx} cy={46} r={5} fill={colors.ink} />
+          <Circle cx={62 + dx} cy={46} r={5} fill={colors.ink} />
+          <Circle cx={39.5 + dx} cy={44.5} r={1.8} fill="#fff" />
+          <Circle cx={63.5 + dx} cy={44.5} r={1.8} fill="#fff" />
         </>
       ) : (
         <>
-          <Circle cx={38} cy={46} r={4} fill={colors.ink} />
-          <Circle cx={62} cy={46} r={4} fill={colors.ink} />
+          <Circle cx={38 + dx} cy={46} r={4} fill={colors.ink} />
+          <Circle cx={62 + dx} cy={46} r={4} fill={colors.ink} />
         </>
       )}
       {eyebrow ? <Path d={eyebrow} stroke={colors.ink} strokeWidth={2.5} strokeLinecap="round" /> : null}
@@ -109,7 +123,6 @@ export function Monkey({ avatar, size = 120, mood = 'happy' }: MonkeyProps) {
     </Svg>
   );
 }
-
 const BANANA_PATH = 'M6 28 C 8 10, 26 4, 36 8 C 28 10, 16 16, 14 30 C 12 34, 7 33, 6 28 Z';
 
 interface BananaProps {

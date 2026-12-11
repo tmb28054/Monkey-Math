@@ -45,6 +45,12 @@ SOUNDS: dict[str, list[tuple[str, float]]] = {
         ("G5", 0.10),
         ("C6", 0.30),
     ],
+    "bell": [("C6", 0.10), ("G5", 0.45)],
+}
+# Cartoon sounds that glide from one pitch to another: (start Hz, end Hz, seconds).
+SWEEPS: dict[str, tuple[float, float, float]] = {
+    "boing": (180.0, 620.0, 0.22),
+    "pop": (1100.0, 330.0, 0.07),
 }
 
 
@@ -67,6 +73,30 @@ def tone(freq: float, seconds: float, volume: float = 0.45) -> list[int]:
         wave_value = math.sin(2 * math.pi * freq * i / SAMPLE_RATE)
         wave_value += 0.3 * math.sin(4 * math.pi * freq * i / SAMPLE_RATE)
         samples.append(int(32767 * volume * envelope * wave_value / 1.3))
+    return samples
+
+
+def sweep(start: float, end: float, seconds: float, volume: float = 0.5) -> list[int]:
+    """Synthesise a glide from one pitch to another that fades out, like a cartoon boing.
+
+    Args:
+        start: Frequency in Hz at the beginning.
+        end: Frequency in Hz at the end.
+        seconds: Length of the sound.
+        volume: Peak amplitude from 0 to 1.
+
+    Returns:
+        16-bit PCM samples.
+    """
+    count = int(SAMPLE_RATE * seconds)
+    fade = max(1, int(SAMPLE_RATE * 0.005))
+    samples: list[int] = []
+    phase = 0.0
+    for i in range(count):
+        freq = start + (end - start) * i / count
+        phase += 2 * math.pi * freq / SAMPLE_RATE
+        envelope = min(1.0, i / fade) * (1 - i / count)
+        samples.append(int(32767 * volume * envelope * math.sin(phase)))
     return samples
 
 
@@ -116,6 +146,8 @@ def main(argv: list[str] | None = None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, notes in SOUNDS.items():
         write_wav(out_dir / f"{name}.wav", render(notes))
+    for name, (start, end, seconds) in SWEEPS.items():
+        write_wav(out_dir / f"{name}.wav", sweep(start, end, seconds))
     return 0
 
 

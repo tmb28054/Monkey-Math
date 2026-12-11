@@ -1,18 +1,22 @@
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as Speech from 'expo-speech';
+import { playSfx } from '../../src/audio/sfx';
 import { INTRO_SCENES } from '../../src/intro/script';
 import { IntroScene } from '../../src/ui/IntroScene';
 import { allNodes } from './tree';
+
+// Sound effects are checked as calls, so nothing needs to play.
+jest.mock('../../src/audio/sfx', () => ({ playSfx: jest.fn() }));
 
 const advance = (ms: number) =>
   act(async () => {
     await jest.advanceTimersByTimeAsync(ms);
   });
 
-/** Words drawn inside the SVG background are not Text elements, so look in the tree. */
-const backgroundText = () =>
-  JSON.stringify(allNodes(screen.toJSON() as never).find((n) => n.props.testID === 'intro-background'));
+/** Words drawn inside an SVG are not Text elements, so look in the tree. */
+const schoolText = () =>
+  JSON.stringify(allNodes(screen.toJSON() as never).find((n) => n.props.testID === 'intro-school') ?? null);
 
 async function showIntro(onDone = jest.fn()) {
   const view = await render(<IntroScene onDone={onDone} />);
@@ -23,6 +27,7 @@ async function showIntro(onDone = jest.fn()) {
 beforeEach(() => {
   jest.useFakeTimers();
   jest.mocked(Speech.speak).mockClear();
+  jest.mocked(playSfx).mockClear();
 });
 afterEach(() => {
   jest.useRealTimers();
@@ -50,7 +55,7 @@ it('shows the right things in each scene', async () => {
   await showIntro();
   const has = (id: string) => screen.queryByTestId(id) !== null;
   // Wake: Oban in his tree, nothing in his hands, no school yet.
-  expect(backgroundText()).not.toContain('Math School');
+  expect(schoolText()).not.toContain('Math School');
   expect([has('intro-oban'), has('intro-backpack'), has('intro-banana'), has('intro-vine')]).toEqual([true, false, false, false]);
   await advance(INTRO_SCENES[0]!.minMs);
   // Pack: backpack and banana.
@@ -58,7 +63,7 @@ it('shows the right things in each scene', async () => {
   await advance(INTRO_SCENES[1]!.minMs);
   // Travel: vines and Math School appear.
   expect(has('intro-vine')).toBe(true);
-  expect(backgroundText()).toContain('Math School');
+  expect(schoolText()).toContain('Math School');
   expect(has('intro-teacher')).toBe(false);
   await advance(INTRO_SCENES[2]!.minMs);
   // School: the teacher waves.
@@ -66,6 +71,49 @@ it('shows the right things in each scene', async () => {
   await advance(INTRO_SCENES[3]!.minMs);
   // Together: banana eaten, backpack kept.
   expect([has('intro-backpack'), has('intro-banana')]).toEqual([true, false]);
+});
+
+it('plays a pop for the banana, a boing with each hop, the school bell and a cheer, each at its moment', async () => {
+  await showIntro();
+  const played = () => jest.mocked(playSfx).mock.calls.map(([name]) => name);
+  expect(played()).toEqual([]);
+  await advance(INTRO_SCENES[0]!.minMs);
+  await advance(2199);
+  expect(played()).toEqual([]);
+  await advance(1);
+  expect(played()).toEqual(['pop']);
+  await advance(INTRO_SCENES[1]!.minMs - 2200);
+  // Travel: a boing as Oban lands, every 800 ms, starting at 700 ms.
+  await advance(700);
+  expect(played()).toEqual(['pop', 'boing']);
+  await advance(INTRO_SCENES[2]!.minMs - 700);
+  expect(played()).toEqual(['pop', 'boing', 'boing', 'boing', 'boing', 'boing', 'boing']);
+  await advance(INTRO_SCENES[3]!.minMs);
+  expect(played().slice(7)).toEqual(['bell']);
+  await advance(INTRO_SCENES[4]!.minMs);
+  expect(played().slice(8)).toEqual(['complete']);
+});
+
+it('rings the school bell as Oban arrives, then lets it hang still', async () => {
+  await showIntro();
+  const bell = () => screen.queryByTestId('intro-bell');
+  expect(bell()).toBeNull();
+  await advance(INTRO_SCENES[0]!.minMs + INTRO_SCENES[1]!.minMs + INTRO_SCENES[2]!.minMs);
+  expect(bell()).toBeTruthy();
+  await advance(1600);
+  expect(bell()).toBeTruthy();
+  await advance(INTRO_SCENES[3]!.minMs - 1600);
+  expect(screen.getByTestId('intro-teacher')).toBeTruthy();
+});
+
+it('moves the camera and keeps the scenery alive', async () => {
+  await showIntro();
+  for (const id of ['intro-camera', 'intro-sky', 'intro-sun', 'intro-sun-rays', 'intro-ground', 'intro-tree', 'intro-leaves', 'intro-butterfly']) {
+    expect(screen.getAllByTestId(id).length).toBeGreaterThan(0);
+  }
+  expect(screen.getAllByTestId('intro-cloud')).toHaveLength(2);
+  expect(screen.getAllByTestId('intro-hills')).toHaveLength(2);
+  expect(screen.queryByTestId('intro-school')).toBeNull();
 });
 
 it('keeps each scene up for its minimum time even when the voice is quick', async () => {

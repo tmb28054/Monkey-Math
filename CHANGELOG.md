@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- "Oban goes to Math School" looks like a cartoon. Oban now has a body, arms, legs and a tail, and everything has the same thick outline as the rest of the app. He crouches, hops with squash and stretch, swings his arms, blinks, looks where he is going and moves his mouth when he talks. The teacher waves and talks too. The scenery is richer: a gradient sky, a smiling sun with turning rays, drifting clouds, two layers of hills, a tree whose leaves sway, vines with leaves, a flower meadow, a butterfly, and a Math School treehouse with a chalkboard, a ladder, a flag and a bell that rings. The camera zooms and slides slowly, so the hills move more slowly than Oban (parallax).
+- New sound effects for the story, made by `scripts/make_sounds.py`: a pop for the banana, a boing with each hop, the school bell and a cheer. They follow the Sound effects switch in Settings.
+
 ### Added
 - `docs/terms-of-service.md`, for the optional Terms of Service URL on the Amazon Appstore.
 

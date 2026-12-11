@@ -26,6 +26,15 @@ export const withSpring = <T,>(to: T) => to;
 export const withDelay = <T,>(_ms: number, animation: T) => animation;
 export const withSequence = <T,>(...steps: T[]) => steps[steps.length - 1];
 export const withRepeat = <T,>(animation: T) => animation;
+/** Easing curves are only passed along to animations, which the fake finishes at once. */
+const curve = (f: unknown) => f;
+export const Easing = {
+  linear: (t: number) => t,
+  quad: (t: number) => t * t,
+  in: curve,
+  out: curve,
+  inOut: curve,
+};
 export const cancelAnimation = jest.fn();
 
 const Animated = { View, Text };

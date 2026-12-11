@@ -6,6 +6,9 @@ const SOURCES = {
   correct: require('../../assets/sounds/correct.wav'),
   oops: require('../../assets/sounds/oops.wav'),
   complete: require('../../assets/sounds/complete.wav'),
+  boing: require('../../assets/sounds/boing.wav'),
+  pop: require('../../assets/sounds/pop.wav'),
+  bell: require('../../assets/sounds/bell.wav'),
 } as const;
 
 export type Sfx = keyof typeof SOURCES;

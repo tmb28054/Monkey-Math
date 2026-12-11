@@ -1,4 +1,5 @@
 import React from 'react';
+import { processColor } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import * as sfx from '../../src/audio/sfx';
 import { Banana, Bunch, Monkey } from '../../src/ui/art';
@@ -44,6 +45,25 @@ describe('art', () => {
     const mouth = paths.find((d) => d.startsWith('M41')) as string;
     const [, endY, ctrlY] = mouth.match(/M\d+ (\d+) Q\d+ (\d+)/) ?? [];
     expect(Number(ctrlY)).toBeGreaterThan(Number(endY));
+  });
+
+  it('can be drawn as a cartoon: outlined, looking sideways, and blinking', async () => {
+    const monkey = avatarById('monkey-1');
+    const head = (json: never) => ofType(json, 'RNSVGCircle').find((c) => c.props.r === 36);
+    const plain = await render(<Monkey avatar={monkey} />);
+    expect(head(plain.toJSON() as never)?.props.stroke).toBeUndefined();
+    const inked = await render(<Monkey avatar={monkey} outline />);
+    expect(head(inked.toJSON() as never)?.props.stroke).toEqual({ type: 0, payload: processColor(colors.ink) });
+    // Pupils shift towards where the monkey looks; a blink swaps the eyes for closed arcs.
+    const pupilX = (json: never) => ofType(json, 'RNSVGCircle').find((c) => c.props.cy === 46 && c.props.r === 5)?.props.cx;
+    expect(pupilX((await render(<Monkey avatar={monkey} look={1} />)).toJSON() as never)).toBe(41);
+    expect(pupilX((await render(<Monkey avatar={monkey} look={-1} />)).toJSON() as never)).toBe(35);
+    for (const avatar of [monkey, avatarById('monkey-4')]) {
+      const shut = await render(<Monkey avatar={avatar} blink />);
+      const json = shut.toJSON() as never;
+      expect(ofType(json, 'RNSVGPath').map((p) => String(p.props.d))).toContain('M32 47 Q38 52 44 47');
+      expect(ofType(json, 'RNSVGCircle').filter((c) => c.props.cy === 46 && Number(c.props.r) <= 5)).toHaveLength(0);
+    }
   });
 
   it('crosses out a banana', async () => {
