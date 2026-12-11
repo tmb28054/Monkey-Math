@@ -77,7 +77,7 @@ def tone(freq: float, seconds: float, volume: float = 0.45) -> list[int]:
 
 
 def sweep(start: float, end: float, seconds: float, volume: float = 0.5) -> list[int]:
-    """Synthesise a glide from one pitch to another that fades out, like a cartoon boing.
+    """Synthesise a pitch glide that fades out, like a cartoon boing.
 
     Args:
         start: Frequency in Hz at the beginning.
