@@ -105,6 +105,15 @@ export function ProfilesScreen({ profiles, onPick, onCreate, onDelete, onOpenSet
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
+      <Pressable
+        accessibilityLabel="Settings. Press and hold."
+        onLongPress={onOpenSettings}
+        delayLongPress={1000}
+        style={styles.gear}
+      >
+        <Text style={styles.gearText}>⚙</Text>
+        <Text style={styles.gearHint}>Hold</Text>
+      </Pressable>
       <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
           Oban Learns Math
         </Text>
@@ -142,14 +151,6 @@ export function ProfilesScreen({ profiles, onPick, onCreate, onDelete, onOpenSet
           </Text>
         </Pressable>
       </View>
-      <Pressable
-        accessibilityLabel="Settings. Press and hold."
-        onLongPress={onOpenSettings}
-        delayLongPress={1000}
-        style={styles.gear}
-      >
-        <Text style={styles.gearText}>⚙</Text>
-      </Pressable>
     </ScrollView>
   );
 }
@@ -172,7 +173,8 @@ const styles = StyleSheet.create({
   addTile: { justifyContent: 'center', backgroundColor: colors.leaf },
   plus: { fontSize: 72, fontWeight: '900', color: colors.greenDark },
   tileName: { fontSize: 26, fontWeight: '800', color: colors.ink, textAlign: 'center' },
-  gear: { alignSelf: 'flex-end', padding: 16, marginTop: 'auto' },
+  gear: { alignSelf: 'flex-end', alignItems: 'center', padding: 8 },
+  gearHint: { fontSize: 14, color: colors.inkSoft },
   gearText: { fontSize: 32, color: colors.inkSoft },
   form: {
     width: '100%',

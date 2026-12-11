@@ -49,6 +49,21 @@ describe('LevelMapScreen', () => {
     expect(onSwitch).toHaveBeenCalled();
   });
 
+  it('opens every level for a profile named adult, in any capitals', async () => {
+    const onPlay = jest.fn();
+    await render(
+      <LevelMapScreen profile={{ ...BOBO, nickname: 'ADULT' }} states={states(0, 0)} onPlay={onPlay} onSwitch={jest.fn()} />,
+    );
+    expect(screen.queryByText('🔒')).toBeNull();
+    await fireEvent.press(tile(new RegExp(`^Level ${LEVEL_COUNT},`)));
+    expect(onPlay).toHaveBeenCalledWith(LEVEL_COUNT);
+  });
+  it('keeps levels locked for a name that only contains adult', async () => {
+    await render(
+      <LevelMapScreen profile={{ ...BOBO, nickname: 'Adult 2' }} states={states(0, 0)} onPlay={jest.fn()} onSwitch={jest.fn()} />,
+    );
+    expect(screen.getAllByText('🔒')).toHaveLength(LEVEL_COUNT - 1);
+  });
   it('shows no count before the first right answer', async () => {
     await map(states(0, 0));
     expect(screen.queryByText(/\/11$/)).toBeNull();

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- A profile named "adult" (any capitals) has every level open on the level map.
+### Fixed
+- The settings gear on the first screen moved from the bottom edge, where phone gesture bars can block it, to the top right. It now shows a "Hold" label.
 
 ### Changed
 - "Oban goes to Math School" looks like a cartoon. Oban now has a body, arms, legs and a tail, and everything has the same thick outline as the rest of the app. He crouches, hops with squash and stretch, swings his arms, blinks, looks where he is going and moves his mouth when he talks. The teacher waves and talks too. The scenery is richer: a gradient sky, a smiling sun with turning rays, drifting clouds, two layers of hills, a tree whose leaves sway, vines with leaves, a flower meadow, a butterfly, and a Math School treehouse with a chalkboard, a ladder, a flag and a bell that rings. The camera zooms and slides slowly, so the hills move more slowly than Oban (parallax).

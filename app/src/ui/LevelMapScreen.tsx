@@ -73,11 +73,15 @@ function Tile({
   );
 }
 
+/** A profile named "adult" (any capitals) has every level open. */
+export function isAdult(profile: Profile): boolean {
+  return profile.nickname.trim().toLowerCase() === 'adult';
+}
 /** A jungle path of 21 levels. The next level to play pulses. */
 export function LevelMapScreen({ profile, states, onPlay, onSwitch }: Props) {
   const { width, height } = useWindowDimensions();
   const layout = screenLayout(width, height);
-  const unlocked = Store.unlockedLevel(states);
+  const unlocked = isAdult(profile) ? states.length : Store.unlockedLevel(states);
   const firstOpen = states.find((s) => !s.completed)?.level ?? states.length;
   return (
     <View style={styles.root}>
