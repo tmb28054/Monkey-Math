@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- 20 new monkey faces (sunglasses, party hat, pirate, headphones, wizard, chef, cowboy, eye patch, mustache, and new fur colors) and 10 Christmas faces (Santa hat, elf hat, reindeer, holly, scarf, snowflake, gingerbread, ornament, candy cane bow, star). The Christmas faces are offered from 1 December to 6 January, by the tablet's calendar. A child who already has one keeps it all year.
+- A "Change face" button on the level map. Picking a face saves it at once. The first screen's "Add monkey" form uses the same face picker.
 - A profile named "adult" (any capitals) has every level open on the level map.
 ### Fixed
 - The settings gear on the first screen moved from the bottom edge, where phone gesture bars can block it, to the top right. It now shows a "Hold" label.

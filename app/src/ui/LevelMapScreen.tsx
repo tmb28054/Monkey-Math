@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -12,6 +12,7 @@ import { LevelState, Profile, Store } from '../store/store';
 import { Banana, Monkey } from './art';
 import { avatarById } from './avatars';
 import { Button } from './Button';
+import { FaceModal } from './FacePicker';
 import { screenLayout } from './layout';
 import { colors, radius } from './theme';
 
@@ -20,6 +21,7 @@ interface Props {
   states: LevelState[];
   onPlay: (level: number) => void;
   onSwitch: () => void;
+  onChangeFace: (avatarId: string) => void;
 }
 
 function Tile({
@@ -78,7 +80,8 @@ export function isAdult(profile: Profile): boolean {
   return profile.nickname.trim().toLowerCase() === 'adult';
 }
 /** A jungle path of 21 levels. The next level to play pulses. */
-export function LevelMapScreen({ profile, states, onPlay, onSwitch }: Props) {
+export function LevelMapScreen({ profile, states, onPlay, onSwitch, onChangeFace }: Props) {
+  const [picking, setPicking] = useState(false);
   const { width, height } = useWindowDimensions();
   const layout = screenLayout(width, height);
   const unlocked = isAdult(profile) ? states.length : Store.unlockedLevel(states);
@@ -95,7 +98,10 @@ export function LevelMapScreen({ profile, states, onPlay, onSwitch }: Props) {
             Pick a level
           </Text>
         </View>
-        <Button label="Switch monkey" tone="plain" fontSize={layout.switchFont} onPress={onSwitch} />
+        <View style={styles.headerButtons}>
+          <Button label="Change face" tone="plain" fontSize={layout.switchFont} onPress={() => setPicking(true)} />
+          <Button label="Switch monkey" tone="plain" fontSize={layout.switchFont} onPress={onSwitch} />
+        </View>
       </View>
       <ScrollView contentContainerStyle={styles.grid}>
         {states.map((s) => (
@@ -108,6 +114,15 @@ export function LevelMapScreen({ profile, states, onPlay, onSwitch }: Props) {
           />
         ))}
       </ScrollView>
+      <FaceModal
+        visible={picking}
+        selected={profile.avatar}
+        onSelect={(id) => {
+          setPicking(false);
+          onChangeFace(id);
+        }}
+        onClose={() => setPicking(false)}
+      />
     </View>
   );
 }
@@ -116,6 +131,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background, padding: 16, gap: 12 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   headerText: { flex: 1 },
+  headerButtons: { gap: 8 },
   hello: { fontSize: 34, fontWeight: '900', color: colors.greenDark },
   sub: { fontSize: 20, color: colors.inkSoft },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14, paddingBottom: 24 },

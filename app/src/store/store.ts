@@ -123,6 +123,11 @@ export class Store {
     return profile;
   }
 
+  /** Change the face a child picked for their monkey. */
+  async setAvatar(profileId: string, avatar: string): Promise<void> {
+    await this.db.run('UPDATE profile SET avatar = ? WHERE id = ?', [avatar, profileId]);
+  }
+
   /** Choose when this child sees the Oban story. */
   async setIntroMode(profileId: string, mode: IntroMode): Promise<void> {
     await this.db.run('UPDATE profile SET intro_mode = ? WHERE id = ?', [mode, profileId]);

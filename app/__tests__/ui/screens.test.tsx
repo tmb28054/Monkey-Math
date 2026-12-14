@@ -28,8 +28,11 @@ describe('LevelMapScreen', () => {
   async function map(levels: LevelState[]) {
     const onPlay = jest.fn();
     const onSwitch = jest.fn();
-    await render(<LevelMapScreen profile={BOBO} states={levels} onPlay={onPlay} onSwitch={onSwitch} />);
-    return { onPlay, onSwitch };
+    const onChangeFace = jest.fn();
+    await render(
+      <LevelMapScreen profile={BOBO} states={levels} onPlay={onPlay} onSwitch={onSwitch} onChangeFace={onChangeFace} />,
+    );
+    return { onPlay, onSwitch, onChangeFace };
   }
   const tile = (label: RegExp) => screen.getByRole('button', { name: label });
 
@@ -52,7 +55,7 @@ describe('LevelMapScreen', () => {
   it('opens every level for a profile named adult, in any capitals', async () => {
     const onPlay = jest.fn();
     await render(
-      <LevelMapScreen profile={{ ...BOBO, nickname: 'ADULT' }} states={states(0, 0)} onPlay={onPlay} onSwitch={jest.fn()} />,
+      <LevelMapScreen profile={{ ...BOBO, nickname: 'ADULT' }} states={states(0, 0)} onPlay={onPlay} onSwitch={jest.fn()} onChangeFace={jest.fn()} />,
     );
     expect(screen.queryByText('🔒')).toBeNull();
     await fireEvent.press(tile(new RegExp(`^Level ${LEVEL_COUNT},`)));
@@ -60,9 +63,26 @@ describe('LevelMapScreen', () => {
   });
   it('keeps levels locked for a name that only contains adult', async () => {
     await render(
-      <LevelMapScreen profile={{ ...BOBO, nickname: 'Adult 2' }} states={states(0, 0)} onPlay={jest.fn()} onSwitch={jest.fn()} />,
+      <LevelMapScreen profile={{ ...BOBO, nickname: 'Adult 2' }} states={states(0, 0)} onPlay={jest.fn()} onSwitch={jest.fn()} onChangeFace={jest.fn()} />,
     );
     expect(screen.getAllByText('🔒')).toHaveLength(LEVEL_COUNT - 1);
+  });
+  it('changes the face from a pop-up and saves the choice at once', async () => {
+    const { onChangeFace } = await map(states(0, 0));
+    expect(screen.queryByText('Pick your face')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Change face' }));
+    expect(screen.getByText('Pick your face')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Bow monkey' }).props.accessibilityState).toMatchObject({ selected: true });
+    await fireEvent.press(screen.getByRole('button', { name: 'Pirate monkey' }));
+    expect(onChangeFace).toHaveBeenCalledWith('monkey-9');
+    expect(screen.queryByText('Pick your face')).toBeNull();
+  });
+  it('closes the face pop-up without changing anything', async () => {
+    const { onChangeFace } = await map(states(0, 0));
+    await fireEvent.press(screen.getByRole('button', { name: 'Change face' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText('Pick your face')).toBeNull();
+    expect(onChangeFace).not.toHaveBeenCalled();
   });
   it('shows no count before the first right answer', async () => {
     await map(states(0, 0));
@@ -96,8 +116,8 @@ describe('ProfilesScreen', () => {
     const go = screen.getByRole('button', { name: "Let's go!" });
     expect(go.props.accessibilityState).toMatchObject({ disabled: true });
     await fireEvent.changeText(screen.getByLabelText('Nickname'), 'Kiki');
-    await fireEvent.press(screen.getByRole('button', { name: 'Monkey 4' }));
-    expect(flatStyle(screen.getByRole('button', { name: 'Monkey 4' }).props.style).borderColor).toBe(colors.green);
+    await fireEvent.press(screen.getByRole('button', { name: 'Glasses monkey' }));
+    expect(flatStyle(screen.getByRole('button', { name: 'Glasses monkey' }).props.style).borderColor).toBe(colors.green);
     await fireEvent.press(screen.getByRole('button', { name: "Let's go!" }));
     expect(h.onCreate).toHaveBeenCalledWith('Kiki', 'monkey-4');
   });
@@ -141,6 +161,40 @@ describe('ProfilesScreen', () => {
     expect(h.onDelete).toHaveBeenCalledWith(BOBO);
   });
 
+  describe('faces to choose from', () => {
+    const on = (year: number, month: number, day: number) =>
+      jest.spyOn(Date, 'now').mockReturnValue(new Date(year, month, day, 12).getTime());
+    afterEach(() => jest.restoreAllMocks());
+    it('offers the 26 monkey faces all year round', async () => {
+      on(2026, 5, 15);
+      await profilesScreen([]);
+      expect(screen.getByText('Monkeys')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Wizard monkey' })).toBeTruthy();
+      expect(screen.queryByText('Christmas')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Santa hat monkey' })).toBeNull();
+    });
+    it.each([
+      [2026, 11, 1],
+      [2026, 11, 25],
+      [2027, 0, 6],
+    ])('adds the 10 Christmas faces on %i-%i-%i', async (y, m, d) => {
+      on(y, m, d);
+      const h = await profilesScreen([]);
+      expect(screen.getByText('Christmas')).toBeTruthy();
+      await fireEvent.changeText(screen.getByLabelText('Nickname'), 'Kiki');
+      await fireEvent.press(screen.getByRole('button', { name: 'Gingerbread monkey' }));
+      await fireEvent.press(screen.getByRole('button', { name: "Let's go!" }));
+      expect(h.onCreate).toHaveBeenCalledWith('Kiki', 'xmas-7');
+    });
+    it.each([
+      [2026, 10, 30],
+      [2027, 0, 7],
+    ])('hides the Christmas faces on %i-%i-%i', async (y, m, d) => {
+      on(y, m, d);
+      await profilesScreen([]);
+      expect(screen.queryByText('Christmas')).toBeNull();
+    });
+  });
   it('opens settings with a long press on the gear', async () => {
     const h = await profilesScreen([BOBO]);
     await fireEvent(screen.getByLabelText('Settings. Press and hold.'), 'longPress');

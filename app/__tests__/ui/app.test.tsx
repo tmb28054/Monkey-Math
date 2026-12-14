@@ -123,6 +123,19 @@ describe('using the app', () => {
     expect(screen.getByText('Tap your monkey to play')).toBeTruthy();
   });
 
+  it('changes the face from the level map and remembers it', async () => {
+    await startWith(['Bobo']);
+    await playAs('Bobo');
+    await press('Change face');
+    await press('Wizard monkey');
+    expect(screen.getByText('Hi Bobo!')).toBeTruthy();
+    expect(screen.queryByText('Pick your face')).toBeNull();
+    const [bobo] = await store.listProfiles();
+    expect(bobo?.avatar).toBe('monkey-11');
+    await press('Switch monkey');
+    expect(screen.getByRole('button', { name: 'Play as Bobo' })).toBeTruthy();
+  });
+
   it('moves straight on to the next level after finishing one', async () => {
     await startWith(['Bobo']);
     const [bobo] = await store.listProfiles();

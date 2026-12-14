@@ -6,6 +6,7 @@ import { Profile, MAX_NICKNAME } from '../store/store';
 import { Monkey } from './art';
 import { AVATARS, avatarById } from './avatars';
 import { Button, pressScale } from './Button';
+import { FacePicker } from './FacePicker';
 import { colors, radius } from './theme';
 
 interface Props {
@@ -46,19 +47,7 @@ function CreateForm({
         accessibilityLabel="Nickname"
       />
       <Text style={styles.formLabel}>Pick your monkey</Text>
-      <View style={styles.avatarRow}>
-        {AVATARS.map((a) => (
-          <Pressable
-            key={a.id}
-            onPress={() => setAvatar(a.id)}
-            accessibilityRole="button"
-            accessibilityLabel={`Monkey ${a.id.slice(-1)}`}
-            style={[styles.avatarChoice, avatar === a.id && styles.avatarChosen]}
-          >
-            <Monkey avatar={a} size={72} />
-          </Pressable>
-        ))}
-      </View>
+      <FacePicker selected={avatar} onSelect={setAvatar} />
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <View style={styles.formButtons}>
         {onCancel ? <Button label="Cancel" tone="plain" onPress={onCancel} /> : null}
@@ -198,9 +187,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     color: colors.ink,
   },
-  avatarRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
-  avatarChoice: { padding: 6, borderRadius: radius.card, borderWidth: 4, borderColor: 'transparent' },
-  avatarChosen: { borderColor: colors.green, backgroundColor: colors.leaf },
   error: { fontSize: 20, color: '#B3261E' },
   formButtons: { flexDirection: 'row', gap: 12, justifyContent: 'flex-end' },
 });

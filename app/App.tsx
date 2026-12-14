@@ -65,6 +65,11 @@ function MonkeyMath({ services, profiles: initialProfiles, sfxOn: initialSfx, sp
     setProfiles(await store.listProfiles());
   };
 
+  const changeFace = async (profile: Profile, avatar: string) => {
+    await store.setAvatar(profile.id, avatar);
+    setProfiles(await store.listProfiles());
+    setScreen({ name: 'map', profile: { ...profile, avatar } });
+  };
   const leaveProfile = async () => {
     setProfiles(await store.listProfiles());
     setScreen({ name: 'profiles' });
@@ -117,6 +122,7 @@ function MonkeyMath({ services, profiles: initialProfiles, sfxOn: initialSfx, sp
         states={states}
         onPlay={(level) => void play(screen.profile, level)}
         onSwitch={() => void leaveProfile()}
+        onChangeFace={(avatar) => void changeFace(screen.profile, avatar)}
       />
     );
   } else {

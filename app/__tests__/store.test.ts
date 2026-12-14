@@ -218,3 +218,16 @@ describe('settings', () => {
     expect(await h.store.getKv('sfx_on')).toBe('1');
   });
 });
+
+describe('changing a face', () => {
+  it('saves the new face for one profile only', async () => {
+    const h = await harness();
+    const a = await h.store.createProfile('Ana', 'monkey-1');
+    const b = await h.store.createProfile('Bo', 'monkey-2');
+    await h.store.setAvatar(a.id, 'xmas-3');
+    const [first, second] = await h.store.listProfiles();
+    expect(first?.avatar).toBe('xmas-3');
+    expect(second?.id).toBe(b.id);
+    expect(second?.avatar).toBe('monkey-2');
+  });
+});

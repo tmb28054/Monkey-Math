@@ -231,7 +231,7 @@ describe('startApp', () => {
 
 describe('avatars and theme', () => {
   it('finds avatars by id and falls back to the first', () => {
-    expect(AVATARS).toHaveLength(6);
+    expect(AVATARS).toHaveLength(36);
     expect(avatarById('monkey-3').accessory).toBe('cap');
     expect(avatarById('missing')).toBe(AVATARS[0]);
   });
