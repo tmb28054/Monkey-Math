@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A "Change face" button on the level map. Picking a face saves it at once. The first screen's "Add monkey" form uses the same face picker.
 - A profile named "adult" (any capitals) has every level open on the level map.
 ### Fixed
+- Store listing text no longer leans on "monkey" and "Math School", after Amazon failed 1.4.0 for a description that resembles another company's app. The short description, long description, feature bullets and keywords now centre on Oban, banana lessons and flash cards.
 - The settings gear on the first screen moved from the bottom edge, where phone gesture bars can block it, to the top right. It now shows a "Hold" label.
 
 ### Changed

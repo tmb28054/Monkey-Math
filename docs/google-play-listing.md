@@ -28,18 +28,18 @@ Labels in the console change from time to time; look for the nearest match.
 
 **App name:** `Oban Learns Math`
 
-**Short description** (80 characters max; this is 77):
+**Short description** (80 characters max; this is 76):
 
-> Math practice for kids, with monkeys and bananas that show how problems work.
+> Flash-card math for kids, with Oban's banana lessons that show how it works.
 
 **Full description** (4,000 max; this is 1487). Paste everything inside the box:
 
 ```text
 Oban Learns Math turns math flash cards into a friendly game a child can play alone.
 
-Pick a monkey, choose a level, and type the answer on a big number pad. Every question is read aloud, so early readers can play too. Get it right and the monkeys cheer. Get it wrong and a monkey shows how the problem works, using bananas, number-line hops, factor trees, or an easier problem with the same answer. When the child is ready, they tap Continue for the next one. There is no timer and nothing is taken away for a wrong answer.
+Pick a face, choose a level, and type the answer on a big number pad. Every question is read aloud, so early readers can play too. Get it right and Oban cheers. Get it wrong and Oban shows how the problem works, using bananas, number-line hops, factor trees, or an easier problem with the same answer. When the child is ready, they tap Continue for the next one. There is no timer and nothing is taken away for a wrong answer.
 
-Before playing, children can watch "Oban goes to Math School", a short animated story about Oban the monkey heading off to class. Grown-ups choose for each child whether it plays every time, once a day, or never.
+Before playing, children can watch a short animated story about Oban heading off to class. Grown-ups choose for each child whether it plays every time, once a day, or never.
 
 21 levels grow with your child:
 • Adding and taking away to 10, then to 20 with bunches of 10 bananas
@@ -49,7 +49,7 @@ Before playing, children can watch "Oban goes to Math School", a short animated 
 • Breaking numbers into prime factors
 • Bigger multiplication and division, up to 50, with tricks like 14 × 5 = 7 × 10
 
-Eleven right answers finish a level and unlock the next one. Several children can share one tablet, each with their own monkey and progress.
+Eleven right answers finish a level and unlock the next one. Several children can share one tablet, each with their own face and progress.
 
 Made for families:
 • No ads, no in-app purchases, no accounts
@@ -123,7 +123,7 @@ in for 14 days in a row** before they can publish to Production.
 
    ```text
    <en-US>
-   Oban Learns Math 1.4: 21 levels from adding to 10 up to dividing to 50, story problems, read-aloud questions, banana lessons, and "Oban goes to Math School", a short story grown-ups can set to play every time, once a day, or never for each child.
+   Oban Learns Math 1.4: 21 levels from adding to 10 up to dividing to 50, story problems, read-aloud questions, banana lessons, and a short opening story that grown-ups can set to play every time, once a day, or never for each child.
    </en-US>
    ```
 4. Send testers the **opt-in link** from the track's Testers tab. Each must open it, choose

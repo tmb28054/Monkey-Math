@@ -17,15 +17,15 @@ the console's limits at the time of writing; the console shows a counter.
 
 ## Short description
 
-> Math practice for kids, with monkeys and bananas that show how each problem works.
+> Flash-card math for kids, with Oban's banana lessons that show how it works.
 
 ## Long description
 
 > Oban Learns Math turns math flash cards into a friendly game a child can play alone.
 >
-> Pick a monkey, choose a level, and type the answer on a big number pad. Every
-> question is read aloud, so early readers can play too. Get it right and the
-> monkeys cheer. Get it wrong and a monkey shows how the problem works, using
+> Pick a face, choose a level, and type the answer on a big number pad. Every
+> question is read aloud, so early readers can play too. Get it right and Oban
+> cheers. Get it wrong and Oban shows how the problem works, using
 > bananas, number-line hops, factor trees, or an easier problem with the same
 > answer. When the child is ready, they tap Continue for the next one. There is no
 > timer and nothing is taken away for a wrong answer.
@@ -39,7 +39,7 @@ the console's limits at the time of writing; the console shows a counter.
 > • Bigger multiplication and division, up to 50, with tricks like 14 × 5 = 7 × 10
 >
 > Eleven right answers finish a level and unlock the next one. Several children
-> can share one tablet, each with their own monkey and progress.
+> can share one tablet, each with their own face and progress.
 >
 > Made for families:
 > • No ads, no in-app purchases, no accounts
@@ -52,12 +52,12 @@ the console's limits at the time of writing; the console shows a counter.
 > - Every question read aloud, so children can play on their own
 > - Friendly lessons with bananas and hops after a wrong answer, never a buzzer
 > - 21 levels from adding to 10 up to dividing by numbers to 50
-> - Separate monkey and progress for each child on the tablet
+> - Choose from 36 faces, with separate progress for each child on the tablet
 > - No ads, no purchases, no data collected, works offline
 
 ## Keywords
 
-> math, kids math, addition, subtraction, multiplication, division, times tables, flash cards, counting, prime factors, homeschool, monkey, learning, education
+> math, kids math, addition, subtraction, multiplication, division, times tables, flash cards, counting, prime factors, homeschool, bananas, learning, education
 
 ## Release notes (first release)
 
