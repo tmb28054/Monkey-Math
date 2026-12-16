@@ -60,7 +60,7 @@ describe('starting up', () => {
     startApp.mockReturnValueOnce(wait.promise);
     await render(<App />);
     expect(screen.getByLabelText('Loading')).toBeTruthy();
-    expect(screen.queryByLabelText('Oban goes to Math School')).toBeNull();
+    expect(screen.queryByLabelText('Oban goes to School')).toBeNull();
     expect(startApp).toHaveBeenCalled();
   });
 
@@ -94,7 +94,7 @@ describe('using the app', () => {
     await startWith();
     await fireEvent.changeText(screen.getByLabelText('Nickname'), 'Kiki');
     await press("Let's go!");
-    expect(screen.getByLabelText('Oban goes to Math School')).toBeTruthy();
+    expect(screen.getByLabelText('Oban goes to School')).toBeTruthy();
     await skipIntro();
     expect(screen.getByText('Hi Kiki!')).toBeTruthy();
     expect((await store.listProfiles()).map((p) => p.nickname)).toEqual(['Kiki']);
@@ -185,7 +185,7 @@ describe('using the app', () => {
 });
 
 describe("Oban's story setting", () => {
-  const story = () => screen.queryByLabelText('Oban goes to Math School');
+  const story = () => screen.queryByLabelText('Oban goes to School');
 
   it('plays every time by default and remembers the day it was seen', async () => {
     await startWith(['Bobo']);

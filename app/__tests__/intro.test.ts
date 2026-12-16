@@ -14,7 +14,7 @@ import {
 import { INTRO_SCENES, ObanAction, OBAN_AVATAR_ID, TEACHER_AVATAR_ID, introLengthMs } from '../src/intro/script';
 import { AVATARS } from '../src/ui/avatars';
 
-describe('Oban goes to Math School', () => {
+describe('Oban goes to School', () => {
   it('tells the five-part story in order', () => {
     expect(INTRO_SCENES.map((s) => s.id)).toEqual(['wake', 'pack', 'travel', 'school', 'together']);
     expect(INTRO_SCENES[3]?.caption).toBe('Welcome, Oban! Are you ready to learn math?');

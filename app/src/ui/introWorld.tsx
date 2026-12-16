@@ -1,5 +1,5 @@
 /**
- * The scenery for "Oban goes to Math School": sky, sun, clouds, hills, tree, vines, the treehouse school and a butterfly.
+ * The scenery for "Oban goes to School": sky, sun, clouds, hills, tree, vines, the treehouse school and a butterfly.
  * Everything is drawn in code with thick dark outlines to match the rest of the app, and a few things move all the time.
  */
 import React, { useEffect } from 'react';
@@ -242,7 +242,7 @@ export function Vines({ size }: { size: Size }) {
   );
 }
 
-/** The Math School treehouse: trunk, ladder, deck, house with a chalkboard window, roof, flag and a sign. */
+/** The school treehouse: trunk, ladder, deck, house with a chalkboard window, roof, flag and a sign. */
 export function School({ size }: { size: Size }) {
   const { width: w, height: h } = size;
   const m = Math.min(w, h);
@@ -284,7 +284,7 @@ export function School({ size }: { size: Size }) {
       <Path d={`M${0.73 * w} ${0.525 * h} L${0.73 * w} ${0.55 * h} M${0.9 * w} ${0.525 * h} L${0.9 * w} ${0.55 * h}`} stroke={INK} strokeWidth={3} />
       <Rect x={0.7 * w} y={0.55 * h} width={0.23 * w} height={0.065 * h} rx={10} fill={colors.card} {...OUTLINE} />
       <SvgText x={0.815 * w} y={0.595 * h} fontSize={0.036 * m} fontWeight="bold" fill={INK} textAnchor="middle">
-        Math School
+        School
       </SvgText>
     </Svg>
   );

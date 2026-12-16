@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The settings gear on the first screen moved from the bottom edge, where phone gesture bars can block it, to the top right. It now shows a "Hold" label.
 
 ### Changed
+- The opening story is now "Oban goes to School", and the treehouse sign says "School". "Math School" is no longer used anywhere in the app.
 - The Delete key on the number pad and the prime tiles is now red, with a rubout symbol above the word "Delete". Screen readers say "Delete".
 - The read-aloud voice sounds more natural. The app now picks the best English voice installed on the tablet (US English first, Enhanced quality first, never one that needs the internet), and speaks at normal pitch and a gentle pace. The old raised pitch made voices sound like a 1980s robot. For the best result, install a higher quality voice in the tablet's text-to-speech settings.
 - The repository is now `tmb28054/Oban-Learns-Math`. Links in the store listings, terms of service, design notes and project notes point to the new address (the old address still redirects).

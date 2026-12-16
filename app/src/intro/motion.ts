@@ -1,5 +1,5 @@
 /**
- * Pure helpers for the cartoon motion in "Oban goes to Math School".
+ * Pure helpers for the cartoon motion in "Oban goes to School".
  * They hold the numbers (angles, timings, sound cues) so the drawing code stays simple and these can be tested without a screen.
  */
 import { IntroCue, ObanAction } from './script';

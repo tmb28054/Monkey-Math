@@ -18,7 +18,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** For each child: when they see "Oban goes to Math School" after picking their monkey. */
+/** For each child: when they see "Oban goes to School" after picking their monkey. */
 function IntroChoices({ profiles, onIntroMode }: Pick<Props, 'profiles' | 'onIntroMode'>) {
   return (
     <View style={styles.introSection}>

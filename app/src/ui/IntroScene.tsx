@@ -130,7 +130,7 @@ interface Props {
   onDone: () => void;
 }
 
-/** "Oban goes to Math School", narrated, with a Skip button the whole time. */
+/** "Oban goes to School", narrated, with a Skip button the whole time. */
 export function IntroScene({ onDone }: Props) {
   const [index, setIndex] = useState(0);
   const [size, setSize] = useState<Size>({ width: 0, height: 0 });
@@ -193,7 +193,7 @@ export function IntroScene({ onDone }: Props) {
   const onLayout = (e: LayoutChangeEvent) =>
     setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height });
   return (
-    <View style={styles.root} onLayout={onLayout} testID="intro" accessibilityLabel="Oban goes to Math School">
+    <View style={styles.root} onLayout={onLayout} testID="intro" accessibilityLabel="Oban goes to School">
       {size.width > 0 ? (
         <Animated.View style={[StyleSheet.absoluteFill, camera]} testID="intro-camera">
           <Layer pan={pan} factor={0.05} size={size}>

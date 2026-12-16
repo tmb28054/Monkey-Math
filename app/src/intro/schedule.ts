@@ -1,4 +1,4 @@
-/** When a child sees "Oban goes to Math School" after picking their monkey. */
+/** When a child sees "Oban goes to School" after picking their monkey. */
 export type IntroMode = 'always' | 'daily' | 'never';
 
 export const INTRO_MODES: readonly IntroMode[] = ['always', 'daily', 'never'];

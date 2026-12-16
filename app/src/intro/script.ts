@@ -1,5 +1,5 @@
 /**
- * "Oban goes to Math School": the short story that plays after a child picks their monkey (see schedule.ts).
+ * "Oban goes to School": the short story that plays after a child picks their monkey (see schedule.ts).
  * It is drawn in code (see app/src/ui/IntroScene.tsx), so it adds no video file.
  *
  * Positions are fractions of the stage (0 = left or top, 1 = right or bottom), and
@@ -65,7 +65,7 @@ export interface IntroSceneData {
   /** Things in Oban's hands. */
   backpack: boolean;
   banana: boolean;
-  /** Whether the Math School treehouse and the teacher are on screen. */
+  /** Whether the school treehouse and the teacher are on screen. */
   school: boolean;
   teacher: boolean;
 }
@@ -127,8 +127,8 @@ export const INTRO_SCENES: readonly IntroSceneData[] = [
     speaker: null,
     camera: { zoomFrom: 1.06, zoomTo: 1.08, panFrom: 0.01, panTo: 0.03 },
     sounds: [{ sfx: 'boing', at: 700, every: 800 }],
-    caption: 'Off to Math School!',
-    say: 'Then he hops and swings along the vines, all the way to Math School.',
+    caption: 'Off to school!',
+    say: 'Then he hops and swings along the vines, all the way to school.',
     minMs: 5000,
     from: AT_HOME,
     to: AT_SCHOOL,

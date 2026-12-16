@@ -55,15 +55,15 @@ it('shows the right things in each scene', async () => {
   await showIntro();
   const has = (id: string) => screen.queryByTestId(id) !== null;
   // Wake: Oban in his tree, nothing in his hands, no school yet.
-  expect(schoolText()).not.toContain('Math School');
+  expect(schoolText()).not.toContain('School');
   expect([has('intro-oban'), has('intro-backpack'), has('intro-banana'), has('intro-vine')]).toEqual([true, false, false, false]);
   await advance(INTRO_SCENES[0]!.minMs);
   // Pack: backpack and banana.
   expect([has('intro-backpack'), has('intro-banana'), has('intro-teacher')]).toEqual([true, true, false]);
   await advance(INTRO_SCENES[1]!.minMs);
-  // Travel: vines and Math School appear.
+  // Travel: vines and School appear.
   expect(has('intro-vine')).toBe(true);
-  expect(schoolText()).toContain('Math School');
+  expect(schoolText()).toContain('School');
   expect(has('intro-teacher')).toBe(false);
   await advance(INTRO_SCENES[2]!.minMs);
   // School: the teacher waves.

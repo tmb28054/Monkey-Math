@@ -3,7 +3,7 @@
 ## For children
 
 1. Tap your monkey. The first time, type your name, pick a monkey and tap **Let's go!**
-2. Oban the monkey shows how he goes to Math School. Tap **Skip** to go straight to your levels.
+2. Oban the monkey shows how he goes to school. Tap **Skip** to go straight to your levels.
 3. Pick a level. The glowing one is next. Locked levels open when you finish the one before.
 4. Listen to the question (tap **Hear it** to hear it again), tap the number pad and press **Go**.
 5. Every right answer fills a banana at the top. Fill all 11 to finish the level.
