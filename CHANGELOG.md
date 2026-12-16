@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
-- Tools for recording a custom read-aloud voice: `scripts/record_voice.py` records one sentence at a time from `docs/voice/recording-script.txt` (800 sentences, built by `scripts/voice_script.py`). Recordings are kept outside the repo in `~/.monkeymath/voice/`. See `docs/voice/README.md`.
+- A skeleton monkey face, offered all year. Holiday faces, three for each holiday, are offered only around it, by the tablet's calendar, and a child who picked one keeps it all year: Halloween (witch, pumpkin, bat; October), New Year (party hat, top hat, confetti; 26 December to 6 January), Valentine's Day (heart crown, heart glasses, hearts; 1 to 14 February), Easter (bunny, egg, chick; two weeks before Easter to Easter Monday), 4th of July (stripes, star shades, fireworks; 25 June to 7 July) and Thanksgiving (pilgrim, turkey, autumn leaves; 1 November to the Sunday after Thanksgiving).
 - 20 new monkey faces (sunglasses, party hat, pirate, headphones, wizard, chef, cowboy, eye patch, mustache, and new fur colors) and 10 Christmas faces (Santa hat, elf hat, reindeer, holly, scarf, snowflake, gingerbread, ornament, candy cane bow, star). The Christmas faces are offered from 1 December to 6 January, by the tablet's calendar. A child who already has one keeps it all year.
 - A "Change face" button on the level map. Picking a face saves it at once. The first screen's "Add monkey" form uses the same face picker.
 - A profile named "adult" (any capitals) has every level open on the level map.

@@ -14,16 +14,12 @@ test = [
     "pylint==3.3.1",
     "bandit==1.9.4",
 ]
-# The voice recorder (scripts/record_voice.py) needs a microphone library.
-voice = [
-    "sounddevice==0.5.2",
-]
 
 [tool.pytest.ini_options]
 pythonpath = ["scripts"]
 testpaths = ["tests"]
 markers = ["smoke: fast happy-path checks with no external dependencies"]
-addopts = "--cov=build_apk --cov=make_sounds --cov=release_key --cov=make_icons --cov=voice_script --cov=voice_audio --cov=record_voice --cov-report=term-missing --cov-branch --cov-fail-under=100"
+addopts = "--cov=build_apk --cov=make_sounds --cov=release_key --cov=make_icons --cov-report=term-missing --cov-branch --cov-fail-under=100"
 
 [tool.pylint.main]
 init-hook = "import sys; sys.path[:0] = ['scripts']"
