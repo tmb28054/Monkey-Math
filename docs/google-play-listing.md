@@ -39,7 +39,7 @@ Oban Learns Math turns math flash cards into a friendly game a child can play al
 
 Pick a face, choose a level, and type the answer on a big number pad. Every question is read aloud, so early readers can play too. Get it right and Oban cheers. Get it wrong and Oban shows how the problem works, using bananas, number-line hops, factor trees, or an easier problem with the same answer. When the child is ready, they tap Continue for the next one. There is no timer and nothing is taken away for a wrong answer.
 
-Before playing, children can watch a short animated story about Oban heading off to class. Grown-ups choose for each child whether it plays every time, once a day, or never.
+Before playing, children can watch a short cartoon story about Oban heading off to school. Grown-ups choose for each child whether it plays every time, once a day, or never.
 
 21 levels grow with your child:
 • Adding and taking away to 10, then to 20 with bunches of 10 bananas
@@ -49,7 +49,7 @@ Before playing, children can watch a short animated story about Oban heading off
 • Breaking numbers into prime factors
 • Bigger multiplication and division, up to 50, with tricks like 14 × 5 = 7 × 10
 
-Eleven right answers finish a level and unlock the next one. Several children can share one tablet, each with their own face and progress.
+Eleven right answers finish a level and unlock the next one. Several children can share one tablet. Each child picks one of 36 faces, including Christmas faces in December, and keeps their own progress.
 
 Made for families:
 • No ads, no in-app purchases, no accounts
@@ -123,7 +123,7 @@ in for 14 days in a row** before they can publish to Production.
 
    ```text
    <en-US>
-   Oban Learns Math 1.4: 21 levels from adding to 10 up to dividing to 50, story problems, read-aloud questions, banana lessons, and a short opening story that grown-ups can set to play every time, once a day, or never for each child.
+   New: 36 faces to choose from, including 10 Christmas faces in December, and a Change face button on the level map. Oban's opening story is now a cartoon with new sounds. A clearer red Delete key, a more natural reading voice, and banana lessons that say "1 banana" instead of "1 bananas".
    </en-US>
    ```
 4. Send testers the **opt-in link** from the track's Testers tab. Each must open it, choose

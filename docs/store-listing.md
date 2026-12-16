@@ -39,13 +39,15 @@ the console's limits at the time of writing; the console shows a counter.
 > • Bigger multiplication and division, up to 50, with tricks like 14 × 5 = 7 × 10
 >
 > Eleven right answers finish a level and unlock the next one. Several children
-> can share one tablet, each with their own face and progress.
+> can share one tablet. Each child picks one of 36 faces, including Christmas faces
+> in December, and keeps their own progress. A short cartoon story about Oban
+> heading off to school can play before each session.
 >
 > Made for families:
 > • No ads, no in-app purchases, no accounts
 > • Collects no personal information and never connects to the internet
 > • Works anywhere, no Wi-Fi needed
-> • Grown-up settings (press and hold the gear) to turn sounds and reading aloud on or off
+> • Grown-up settings (press and hold the gear) for sounds, reading aloud, and the story
 
 ## Product feature bullets
 
@@ -89,7 +91,7 @@ sexual content). Then:
 |-------|------|--------|
 | Small icon 114 × 114 PNG | `docs/store/icon-114.png` | Ready |
 | Large icon 512 × 512 PNG | `docs/store/icon-512.png` | Ready |
-| Screenshots, 1200 × 1920 portrait | `docs/store/screenshots/tablet/1-…png` to `8-…png` | Ready: from the 1.0.0 release build on the Fire tablet emulator (Fire HD 8 layout). |
+| Screenshots, 1200 × 1920 portrait | `docs/store/screenshots/tablet/1-…png` to `8-…png` | Ready: retaken 2026-12-15 on the Fire tablet emulator (Fire HD 10 size, 800 dp wide), with the new faces and the red Delete key. |
 | Promotional image 1024 × 500 (optional) | – | Optional |
 
 ## Upload
