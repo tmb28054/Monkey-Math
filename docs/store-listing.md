@@ -12,8 +12,8 @@ the console's limits at the time of writing; the console shows a counter.
 | Category | Education → Math (also suitable: Kids → Learning) |
 | Package name | `net.botthouse.monkeymath` |
 | Contact email | topaz@topazhome.net |
-| Privacy policy URL | https://github.com/tmb28054/Monkey-Math/blob/main/docs/privacy-policy.md |
-| Terms of Service URL (optional) | https://github.com/tmb28054/Monkey-Math/blob/main/docs/terms-of-service.md |
+| Privacy policy URL | https://github.com/tmb28054/Oban-Learns-Math/blob/main/docs/privacy-policy.md |
+| Terms of Service URL (optional) | https://github.com/tmb28054/Oban-Learns-Math/blob/main/docs/terms-of-service.md |
 
 ## Short description
 
@@ -101,4 +101,4 @@ code; the build script uses the commit count, so build from a newer commit.
 ## Privacy policy URL
 
 The repo is public, so the policy is linked straight from GitHub:
-https://github.com/tmb28054/Monkey-Math/blob/main/docs/privacy-policy.md
+https://github.com/tmb28054/Oban-Learns-Math/blob/main/docs/privacy-policy.md

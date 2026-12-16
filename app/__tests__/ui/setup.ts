@@ -8,6 +8,7 @@ jest.mock('react-native-reanimated', () => require('./reanimatedFake'));
 jest.mock('expo-speech', () => ({
   speak: jest.fn((_text: string, options?: { onDone?: () => void }) => options?.onDone?.()),
   stop: jest.fn(),
+  getAvailableVoicesAsync: jest.fn(async () => []),
 }));
 
 jest.mock('expo-audio', () => ({

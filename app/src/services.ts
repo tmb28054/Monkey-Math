@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 import { defaultRng } from './engine/rng';
 import { openExpoDb } from './store/expoDb';
 import { setSfxEnabled } from './audio/sfx';
-import { setSpeechEnabled } from './audio/speech';
+import { loadBestVoice, setSpeechEnabled } from './audio/speech';
 import { Profile, Store } from './store/store';
 
 export interface Services {
@@ -36,6 +36,7 @@ export async function startApp(): Promise<Startup> {
   const speechOn = speech !== '0';
   setSfxEnabled(sfxOn);
   setSpeechEnabled(speechOn);
+  await loadBestVoice();
   return { services, profiles: await services.store.listProfiles(), sfxOn, speechOn };
 }
 

@@ -18,13 +18,15 @@ interface PadProps {
   layout?: ScreenLayout;
 }
 
+/** A rubout symbol over the word, so the key cannot be mistaken for anything else. */
+const DELETE_LABEL = '⌫\nDelete';
 const ROWS = [
   ['1', '2', '3'],
   ['4', '5', '6'],
   ['7', '8', '9'],
 ] as const;
 
-/** Big on-screen number pad: digits, backspace and a Go button. */
+/** Big on-screen number pad: digits, a red Delete key and a Go button. */
 export function NumberPad({ value, onChange, onSubmit, disabled = false, layout = DEFAULT_LAYOUT }: PadProps) {
   // No side padding: labels like "Go" must fit inside narrow phone keys.
   const key = { width: layout.keyWidth, height: layout.keyHeight, paddingHorizontal: 0 };
@@ -46,11 +48,11 @@ export function NumberPad({ value, onChange, onSubmit, disabled = false, layout 
       ))}
       <View style={row}>
         <Button
-          label="⌫"
-          accessibilityLabel="Backspace"
-          tone="orange"
+          label={DELETE_LABEL}
+          accessibilityLabel="Delete"
+          tone="red"
           style={key}
-          fontSize={layout.keyFont - 4}
+          fontSize={layout.keyFont - 12}
           disabled={disabled || value.length === 0}
           onPress={() => onChange(value.slice(0, -1))}
         />
@@ -97,11 +99,11 @@ export function PrimeTiles({ n, chosen, onChange, onSubmit, disabled = false, la
       </View>
       <View style={styles.row}>
         <Button
-          label="⌫"
+          label={DELETE_LABEL}
           accessibilityLabel="Remove last"
-          tone="orange"
+          tone="red"
           style={key}
-          fontSize={30}
+          fontSize={22}
           disabled={disabled || chosen.length === 0}
           onPress={() => onChange(chosen.slice(0, -1))}
         />

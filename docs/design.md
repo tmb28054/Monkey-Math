@@ -29,7 +29,7 @@ Everything the app needs and saves is on the tablet. The Android build blocks th
 | Local storage | `expo-sqlite` | Atomic writes for answers and progress, simple queries. |
 | Unit tests | Jest for the engine, stories, lessons, store and privacy checks; pytest for the Python scripts | NFR-8. |
 | Scripts | Python (APK build, sound generation) | Global project rule. |
-| Repo | `tmb28054/Monkey-Math` on GitHub | Owner decision. |
+| Repo | `tmb28054/Oban-Learns-Math` on GitHub | Owner decision. |
 
 The local folder is named `learn-math-firetablet-app`. The app name shown to the user is **Oban Learns Math**.
 

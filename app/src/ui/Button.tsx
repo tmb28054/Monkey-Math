@@ -7,7 +7,7 @@ interface Props {
   label: string;
   onPress: () => void;
   onLongPress?: () => void;
-  tone?: 'green' | 'yellow' | 'orange' | 'plain';
+  tone?: 'green' | 'yellow' | 'orange' | 'red' | 'plain';
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   fontSize?: number;
@@ -21,6 +21,7 @@ const BG = {
   green: colors.green,
   yellow: colors.banana,
   orange: colors.orange,
+  red: colors.red,
   plain: colors.card,
 } as const;
 
@@ -61,7 +62,7 @@ export function Button({
         style,
       ]}
     >
-      <Text style={[styles.label, { fontSize, color: tone === 'green' ? '#fff' : colors.ink }]}>{label}</Text>
+      <Text style={[styles.label, { fontSize, color: tone === 'green' || tone === 'red' ? '#fff' : colors.ink }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -80,5 +81,6 @@ const styles = StyleSheet.create({
   },
   label: {
     fontWeight: '800',
+    textAlign: 'center',
   },
 });

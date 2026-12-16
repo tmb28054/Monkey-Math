@@ -4,7 +4,7 @@
  */
 
 // jest.mock calls are hoisted above everything, so each factory builds its own fakes.
-jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
+jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn(), getAvailableVoicesAsync: jest.fn(async () => []) }));
 jest.mock('expo-audio', () => {
   const player = { seekTo: jest.fn(), play: jest.fn() };
   return { createAudioPlayer: jest.fn(() => player), player };
@@ -24,7 +24,7 @@ import * as ExpoAudio from 'expo-audio';
 import * as ExpoSqlite from 'expo-sqlite';
 import * as ExpoSpeech from 'expo-speech';
 import { playSfx, setSfxEnabled } from '../src/audio/sfx';
-import { setSpeechEnabled, speak, speechFailed, stopSpeaking } from '../src/audio/speech';
+import { VoiceInfo, loadBestVoice, pickVoice, setSpeechEnabled, speak, speechFailed, stopSpeaking } from '../src/audio/speech';
 import { createServices, errorMessage, newId, startApp } from '../src/services';
 import { openExpoDb } from '../src/store/expoDb';
 import { AVATARS, avatarById } from '../src/ui/avatars';
@@ -108,6 +108,33 @@ describe('speech', () => {
     expect(speechFailed()).toBe(true);
   });
 
+  const voice = (identifier: string, language: string, quality = 'Default'): VoiceInfo => ({
+    identifier,
+    name: identifier,
+    language,
+    quality,
+  });
+  it('picks US English first, then Enhanced quality, and skips voices that need the network', () => {
+    expect(pickVoice([])).toBeNull();
+    expect(pickVoice([voice('fr-a', 'fr-FR', 'Enhanced'), voice('de-a', 'de-DE')])).toBeNull();
+    expect(pickVoice([voice('us-net-network', 'en-US', 'Enhanced'), voice('gb-a', 'en-GB')])).toBe('gb-a');
+    expect(pickVoice([voice('gb-a', 'en-GB', 'Enhanced'), voice('us-a', 'en-US')])).toBe('us-a');
+    expect(pickVoice([voice('us-a', 'en-US'), voice('us-b', 'en-US', 'Enhanced')])).toBe('us-b');
+    expect(pickVoice([voice('us-b', 'en-US'), voice('us-a-local', 'en-US')])).toBe('us-a-local');
+    expect(pickVoice([voice('us-b', 'en_US'), voice('us-a', 'en-us')])).toBe('us-a');
+  });
+  it('speaks with the best installed voice at a natural pitch and pace', async () => {
+    jest.mocked(ExpoSpeech.getAvailableVoicesAsync).mockResolvedValueOnce([voice('us-a', 'en-US'), voice('us-b', 'en-US', 'Enhanced')] as unknown as ExpoSpeech.Voice[]);
+    await loadBestVoice();
+    void speak('hello');
+    expect(speechMock.speak).toHaveBeenCalledWith('hello', expect.objectContaining({ voice: 'us-b', pitch: 1, rate: 0.92 }));
+  });
+  it('falls back to the default voice when the voices cannot be listed', async () => {
+    jest.mocked(ExpoSpeech.getAvailableVoicesAsync).mockRejectedValueOnce(new Error('no engine'));
+    await loadBestVoice();
+    void speak('hello');
+    expect(speechMock.speak.mock.calls[0]?.[1]).not.toHaveProperty('voice');
+  });
   it('can stop speaking', () => {
     stopSpeaking();
     expect(speechMock.stop).toHaveBeenCalled();

@@ -80,7 +80,7 @@ Leave the promo video empty.
 | App category | Education |
 | Tags | Math, Learning, Kids (pick the closest offered) |
 | Email | topaz@topazhome.net |
-| Website | https://github.com/tmb28054/Monkey-Math |
+| Website | https://github.com/tmb28054/Oban-Learns-Math |
 | Phone | Leave empty |
 | External marketing | Off is fine |
 
@@ -88,7 +88,7 @@ Leave the promo video empty.
 
 | Section | Answer |
 |---------|--------|
-| Privacy policy | https://github.com/tmb28054/Monkey-Math/blob/main/docs/privacy-policy.md |
+| Privacy policy | https://github.com/tmb28054/Oban-Learns-Math/blob/main/docs/privacy-policy.md |
 | App access | All functionality is available without special access (no login) |
 | Ads | No, the app does not contain ads |
 | Content rating | Start the IARC questionnaire. Email topaz@topazhome.net. Category: **Reference, News, or Educational**. Answer **No** to every question about violence, fear, sexuality, language, drugs, gambling, user interaction, sharing location, purchases and unrestricted internet. Expected rating: Everyone / PEGI 3. |

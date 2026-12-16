@@ -36,7 +36,7 @@ On 2026-12-03 the level list grew from 17 to 21 levels by adding four story leve
 | 18 | Dashboard | CloudWatch Dashboard. |
 | 19 | Metrics | Per-user session time, daily time, success rate, per-level accuracy, average time per question, most-missed problems. |
 | 20 | AWS | Removed 2026-12-05. |
-| 21 | Repo | GitHub: `tmb28054/Monkey-Math` (moved from GitGateway on 2026-12-05, renamed on 2026-12-06). |
+| 21 | Repo | GitHub: `tmb28054/Oban-Learns-Math` (moved from GitGateway on 2026-12-05, renamed on 2026-12-06, and renamed again to match the app name). |
 
 ## 3. Assumptions to confirm
 

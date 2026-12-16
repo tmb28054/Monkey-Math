@@ -10,6 +10,7 @@ export const colors = {
   bananaDark: '#C9A01A',
   brown: '#8B5A2B',
   orange: '#FF9F43',
+  red: '#D64545',
   orangeSoft: '#FFE3C2',
   sky: '#BDE6FF',
   locked: '#D8CDB0',

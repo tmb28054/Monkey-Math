@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The settings gear on the first screen moved from the bottom edge, where phone gesture bars can block it, to the top right. It now shows a "Hold" label.
 
 ### Changed
+- The Delete key on the number pad and the prime tiles is now red, with a rubout symbol above the word "Delete". Screen readers say "Delete".
+- The read-aloud voice sounds more natural. The app now picks the best English voice installed on the tablet (US English first, Enhanced quality first, never one that needs the internet), and speaks at normal pitch and a gentle pace. The old raised pitch made voices sound like a 1980s robot. For the best result, install a higher quality voice in the tablet's text-to-speech settings.
+- The repository is now `tmb28054/Oban-Learns-Math`. Links in the store listings, terms of service, design notes and project notes point to the new address (the old address still redirects).
 - "Oban goes to Math School" looks like a cartoon. Oban now has a body, arms, legs and a tail, and everything has the same thick outline as the rest of the app. He crouches, hops with squash and stretch, swings his arms, blinks, looks where he is going and moves his mouth when he talks. The teacher waves and talks too. The scenery is richer: a gradient sky, a smiling sun with turning rays, drifting clouds, two layers of hills, a tree whose leaves sway, vines with leaves, a flower meadow, a butterfly, and a Math School treehouse with a chalkboard, a ladder, a flag and a bell that rings. The camera zooms and slides slowly, so the hills move more slowly than Oban (parallax).
 - New sound effects for the story, made by `scripts/make_sounds.py`: a pop for the banana, a boing with each hop, the school bell and a cheer. They follow the Sound effects switch in Settings.
 

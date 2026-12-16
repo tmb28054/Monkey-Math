@@ -91,9 +91,9 @@ describe('Button', () => {
 
   it('can be silent, has a label, and supports long press', async () => {
     const onLongPress = jest.fn();
-    await render(<Button label="⌫" accessibilityLabel="Backspace" silent onPress={jest.fn()} onLongPress={onLongPress} />);
-    await fireEvent(screen.getByRole('button', { name: 'Backspace' }), 'longPress');
-    await fireEvent.press(screen.getByRole('button', { name: 'Backspace' }));
+    await render(<Button label="⌫" accessibilityLabel="Delete" silent onPress={jest.fn()} onLongPress={onLongPress} />);
+    await fireEvent(screen.getByRole('button', { name: 'Delete' }), 'longPress');
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
     expect(onLongPress).toHaveBeenCalled();
     expect(playSfx).not.toHaveBeenCalled();
   });
@@ -147,18 +147,25 @@ describe('NumberPad', () => {
     expect(p.onChange).not.toHaveBeenCalled();
   });
 
-  it('backspaces and submits', async () => {
+  it('makes the Delete key red with white text, and says Delete on it', async () => {
+    const p = await pad('4');
+    const del = p.key('Delete');
+    expect(flatStyle(del.props.style).backgroundColor).toBe(colors.red);
+    expect(screen.getByText('⌫\nDelete')).toBeTruthy();
+    expect(flatStyle(screen.getByText('⌫\nDelete').props.style).color).toBe('#fff');
+  });
+  it('deletes the last digit and submits', async () => {
     const p = await pad('42');
-    await fireEvent.press(p.key('Backspace'));
+    await fireEvent.press(p.key('Delete'));
     expect(p.onChange).toHaveBeenCalledWith('4');
     await fireEvent.press(p.key('Go'));
     expect(p.onSubmit).toHaveBeenCalled();
   });
 
-  it('disables Go and Backspace when empty, and everything when disabled', async () => {
+  it('disables Go and Delete when empty, and everything when disabled', async () => {
     const empty = await pad('');
     expect(empty.key('Go').props.accessibilityState).toMatchObject({ disabled: true });
-    expect(empty.key('Backspace').props.accessibilityState).toMatchObject({ disabled: true });
+    expect(empty.key('Delete').props.accessibilityState).toMatchObject({ disabled: true });
     const off = await pad('3', true);
     expect(off.key('5').props.accessibilityState).toMatchObject({ disabled: true });
   });

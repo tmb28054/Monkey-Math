@@ -17,7 +17,7 @@ The app is a practice tool. We try to make every question and lesson correct, bu
 - Do not copy the app's artwork, name or characters (including Oban) and present them as your own, and do not reverse engineer the app to remove its features.
 
 ## Source code and licence
-The app's source code is published at https://github.com/tmb28054/Monkey-Math under the MIT License. That licence covers the code. The name "Oban Learns Math", the characters and the artwork are not licensed for use as the name or branding of another product.
+The app's source code is published at https://github.com/tmb28054/Oban-Learns-Math under the MIT License. That licence covers the code. The name "Oban Learns Math", the characters and the artwork are not licensed for use as the name or branding of another product.
 
 ## No warranty, limited liability
 The app is provided "as is", without warranty of any kind. To the extent the law allows, the developer is not liable for any loss or damage that comes from using the app, including lost progress.
