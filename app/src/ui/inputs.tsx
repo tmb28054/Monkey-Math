@@ -51,8 +51,8 @@ export function NumberPad({ value, onChange, onSubmit, disabled = false, layout 
           label={DELETE_LABEL}
           accessibilityLabel="Delete"
           tone="red"
-          style={key}
-          fontSize={layout.keyFont - 12}
+          style={[key, styles.deleteKey]}
+          fontSize={layout.keyFont - 14}
           disabled={disabled || value.length === 0}
           onPress={() => onChange(value.slice(0, -1))}
         />
@@ -102,8 +102,8 @@ export function PrimeTiles({ n, chosen, onChange, onSubmit, disabled = false, la
           label={DELETE_LABEL}
           accessibilityLabel="Remove last"
           tone="red"
-          style={key}
-          fontSize={22}
+          style={[key, styles.deleteKey]}
+          fontSize={20}
           disabled={disabled || chosen.length === 0}
           onPress={() => onChange(chosen.slice(0, -1))}
         />
@@ -143,6 +143,8 @@ export function AnswerBox({
 }
 
 const styles = StyleSheet.create({
+  // Two lines of text need the whole key height, so no top and bottom padding.
+  deleteKey: { paddingVertical: 0 },
   pad: { gap: 10, alignSelf: 'center' },
   row: { flexDirection: 'row', gap: 10, justifyContent: 'center' },
   tiles: { gap: 14, alignItems: 'center' },

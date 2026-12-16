@@ -151,6 +151,8 @@ describe('NumberPad', () => {
     const p = await pad('4');
     const del = p.key('Delete');
     expect(flatStyle(del.props.style).backgroundColor).toBe(colors.red);
+    // Two lines of text: no vertical padding, so neither line is cut off.
+    expect(flatStyle(del.props.style).paddingVertical).toBe(0);
     expect(screen.getByText('⌫\nDelete')).toBeTruthy();
     expect(flatStyle(screen.getByText('⌫\nDelete').props.style).color).toBe('#fff');
   });
