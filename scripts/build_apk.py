@@ -31,6 +31,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+import fetch_voice
 import release_key
 
 LOG = logging.getLogger("build_apk")
@@ -172,6 +173,11 @@ def build(release: bool = False) -> list[Path]:
         except release_key.SigningError as err:
             raise BuildError(str(err)) from err
     run(["npm", "ci"], APP)
+    try:
+        # The Kokoro voice and its engine are too big for git; fetched and cached.
+        fetch_voice.install()
+    except fetch_voice.FetchError as err:
+        raise BuildError(str(err)) from err
     prebuild = ["npx", "expo", "prebuild", "--platform", "android", "--clean"]
     run([*prebuild, "--no-install"], APP, env)
     android_dir = APP / "android"

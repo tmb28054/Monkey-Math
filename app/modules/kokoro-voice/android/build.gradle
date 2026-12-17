@@ -1,0 +1,32 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'net.botthouse.monkeymath'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.kokorovoice"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+    consumerProguardFiles 'proguard-rules.pro'
+  }
+  sourceSets {
+    main {
+      // Filled by scripts/fetch_voice.py; not in git (see .gitignore).
+      jniLibs.srcDirs = ['libs/jni']
+      assets.srcDirs = ['voice-assets']
+    }
+  }
+  androidResources {
+    // The model is already compressed as well as it can be; storing it raw lets it load faster.
+    noCompress += ['onnx', 'bin']
+  }
+}
+
+dependencies {
+  // sherpa-onnx (Apache-2.0) Kotlin API, from its release AAR. See docs/third-party-notices.md.
+  implementation files('libs/sherpa-onnx-classes.jar')
+}

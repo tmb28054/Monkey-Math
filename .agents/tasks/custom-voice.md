@@ -12,8 +12,17 @@ Status: in progress (2026-12-16). The plan to use the daughter's voice was dropp
 - App size growth of about 60-115 MB is acceptable.
 - Avoid voices built on Lessac (research only) or with NC licences (for example Ryan, Joe, hfc_male).
 
-## Open decisions
-- Which voice (result in trash/voices/choice.txt).
-- Phonemes: A = build-time word list from espeak-ng, no GPL in the app, nicknames use the tablet voice;
-  B = bundle espeak-ng (sherpa-onnx 1.13.8), GPL-3 obligations for the distributed app.
-- sherpa-onnx 2.0 removed espeak-ng; it takes phoneme codepoints through GenerationConfig.
+## Decided 2026-12-16
+- Voice: Kokoro `am_puck` (US male). Runner-up `af_bella`, then Piper ManyVoice Kara Shallenberg and Kokoro `am_fenrir`.
+- Phonemes: option B, bundle espeak-ng (sherpa-onnx 1.13.8, which still includes it). The distributed app then
+  carries GPL-3 obligations: licence notices, a source offer, no extra restrictions. Update LICENSE/README/docs.
+- Model: sherpa's kokoro-int8-multi-lang-v1_0 (am_puck is a v1.0 voice; v0_19 does not have it).
+
+## Decided 2026-12-17
+- Speed: sherpa-onnx runs Kokoro about 3x slower than ONNX Runtime 1.32 directly (Mac: 0.68-0.87 vs 0.22 s per s of
+  speech; emulator 0.9-1.0). The owner chose to keep it anyway (option 4): Kokoro only when a device measures
+  <= 0.6, else the tablet voice. Likely only the fastest devices qualify.
+- Built: scripts/fetch_voice.py, app/modules/kokoro-voice (Kotlin), src/audio/kokoro.ts, speech.ts initKokoro.
+
+## Possible later
+- Run Kokoro on onnxruntime-android directly (needs an espeak-ng Android build) for ~3x speed.

@@ -1,4 +1,5 @@
 import * as Speech from 'expo-speech';
+import { benchmarkKokoro, kokoroBundled, loadKokoro, speakKokoro, stopKokoro } from './kokoro';
 
 let enabled = true;
 let failedOnce = false;
@@ -44,7 +45,7 @@ export async function loadBestVoice(): Promise<void> {
 export function setSpeechEnabled(on: boolean): void {
   enabled = on;
   if (!on) {
-    Speech.stop();
+    stopSpeaking();
   }
 }
 
@@ -56,6 +57,79 @@ export function speechFailed(): boolean {
 /** Longest we wait for a voice to finish before moving on. */
 function fallbackMs(text: string): number {
   return Math.max(1800, text.length * 85);
+}
+
+/** Kokoro speaker 18 is "am_puck", the US male voice the owner picked. */
+export const KOKORO_SPEAKER = 18;
+export const KOKORO_SPEED = 0.95;
+/**
+ * Kokoro is used only when it makes speech at least this much faster than real time, so
+ * the first words start soon after a line is asked for. Slower tablets keep their own voice.
+ */
+export const FAST_ENOUGH = 0.6;
+/** Where the measured speed is saved, so the test runs once per tablet. */
+export const SPEED_KEY = 'kokoro_rtf';
+const BENCHMARK_LINE = 'What is seven plus eight?';
+
+/** Settings storage the voice check needs (the app's Store). */
+export interface KvStore {
+  getKv(key: string): Promise<string | null>;
+  setKv(key: string, value: string): Promise<void>;
+}
+
+let kokoroOn = false;
+
+/** True once Kokoro passed the speed check on this tablet. */
+export function usingKokoro(): boolean {
+  return kokoroOn;
+}
+
+/**
+ * Load the Kokoro voice and turn it on if this tablet is fast enough. The speed is measured
+ * once (seconds of work per second of speech, best of two runs) and saved. Any failure
+ * leaves the tablet's own voice in use. Runs in the background after start-up.
+ */
+export async function initKokoro(store: KvStore): Promise<boolean> {
+  kokoroOn = false;
+  if (!kokoroBundled()) {
+    return false;
+  }
+  try {
+    await loadKokoro();
+    const saved = await store.getKv(SPEED_KEY);
+    let rtf = saved === null ? NaN : Number(saved);
+    if (!Number.isFinite(rtf)) {
+      // The first run warms the engine up, so the second is the fair one.
+      const first = await benchmarkKokoro(BENCHMARK_LINE, KOKORO_SPEAKER);
+      rtf = Math.min(first, await benchmarkKokoro(BENCHMARK_LINE, KOKORO_SPEAKER));
+      await store.setKv(SPEED_KEY, String(rtf));
+    }
+    kokoroOn = rtf <= FAST_ENOUGH;
+  } catch {
+    kokoroOn = false;
+  }
+  return kokoroOn;
+}
+
+function speakWithTablet(text: string, finish: () => void): void {
+  try {
+    Speech.stop();
+    Speech.speak(text, {
+      // Normal pitch and a gentle pace sound far more natural than a raised pitch.
+      rate: 0.92,
+      pitch: 1.0,
+      ...(voiceId ? { voice: voiceId } : {}),
+      onDone: finish,
+      onStopped: finish,
+      onError: () => {
+        failedOnce = true;
+        finish();
+      },
+    });
+  } catch {
+    failedOnce = true;
+    finish();
+  }
 }
 
 /**
@@ -78,27 +152,23 @@ export function speak(text: string): Promise<void> {
       setTimeout(finish, fallbackMs(text));
       return;
     }
-    try {
+    if (kokoroOn) {
+      stopKokoro();
       Speech.stop();
-      Speech.speak(text, {
-        // Normal pitch and a gentle pace sound far more natural than a raised pitch.
-        rate: 0.92,
-        pitch: 1.0,
-        ...(voiceId ? { voice: voiceId } : {}),
-        onDone: finish,
-        onStopped: finish,
-        onError: () => {
-          failedOnce = true;
-          finish();
-        },
+      speakKokoro(text, KOKORO_SPEAKER, KOKORO_SPEED).then(finish, () => {
+        // Kokoro broke: use the tablet's voice from now on.
+        kokoroOn = false;
+        speakWithTablet(text, finish);
       });
-    } catch {
-      failedOnce = true;
-      finish();
+      return;
     }
+    speakWithTablet(text, finish);
   });
 }
 
 export function stopSpeaking(): void {
   Speech.stop();
+  if (kokoroOn) {
+    stopKokoro();
+  }
 }

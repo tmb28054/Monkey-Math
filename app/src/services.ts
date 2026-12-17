@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 import { defaultRng } from './engine/rng';
 import { openExpoDb } from './store/expoDb';
 import { setSfxEnabled } from './audio/sfx';
-import { loadBestVoice, setSpeechEnabled } from './audio/speech';
+import { initKokoro, loadBestVoice, setSpeechEnabled } from './audio/speech';
 import { Profile, Store } from './store/store';
 
 export interface Services {
@@ -37,6 +37,8 @@ export async function startApp(): Promise<Startup> {
   setSfxEnabled(sfxOn);
   setSpeechEnabled(speechOn);
   await loadBestVoice();
+  // Kokoro loads in the background; the tablet's voice speaks until it is ready.
+  void initKokoro(services.store);
   return { services, profiles: await services.store.listProfiles(), sfxOn, speechOn };
 }
 

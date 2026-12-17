@@ -19,12 +19,34 @@ jest.mock('expo-sqlite', () => {
   return { openDatabaseAsync: jest.fn(async (_name: string) => db), db };
 });
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-1' }));
+jest.mock('../src/audio/kokoro', () => ({
+  kokoroBundled: jest.fn(() => false),
+  loadKokoro: jest.fn(async () => true),
+  benchmarkKokoro: jest.fn(async () => 0.3),
+  speakKokoro: jest.fn(async () => undefined),
+  stopKokoro: jest.fn(),
+}));
 
 import * as ExpoAudio from 'expo-audio';
 import * as ExpoSqlite from 'expo-sqlite';
 import * as ExpoSpeech from 'expo-speech';
 import { playSfx, setSfxEnabled } from '../src/audio/sfx';
-import { VoiceInfo, loadBestVoice, pickVoice, setSpeechEnabled, speak, speechFailed, stopSpeaking } from '../src/audio/speech';
+import * as Kokoro from '../src/audio/kokoro';
+import {
+  FAST_ENOUGH,
+  KOKORO_SPEAKER,
+  KOKORO_SPEED,
+  SPEED_KEY,
+  VoiceInfo,
+  initKokoro,
+  loadBestVoice,
+  pickVoice,
+  setSpeechEnabled,
+  speak,
+  speechFailed,
+  stopSpeaking,
+  usingKokoro,
+} from '../src/audio/speech';
 import { createServices, errorMessage, newId, startApp } from '../src/services';
 import { openExpoDb } from '../src/store/expoDb';
 import { AVATARS, avatarById } from '../src/ui/avatars';
@@ -42,8 +64,23 @@ const fakeSqlite = (ExpoSqlite as unknown as { db: Record<string, jest.Mock> }).
   withTransactionAsync: jest.Mock;
 };
 
-beforeEach(() => {
+const kokoro = jest.mocked(Kokoro);
+/** An in-memory settings store, as initKokoro needs. */
+function kv(initial: Record<string, string> = {}) {
+  const values = new Map(Object.entries(initial));
+  return {
+    values,
+    getKv: jest.fn(async (key: string) => values.get(key) ?? null),
+    setKv: jest.fn(async (key: string, value: string) => {
+      values.set(key, value);
+    }),
+  };
+}
+beforeEach(async () => {
   jest.clearAllMocks();
+  // Back to the tablet voice before each test.
+  kokoro.kokoroBundled.mockReturnValue(false);
+  await initKokoro(kv());
   speechCalls.length = 0;
   speechMock.speak.mockImplementation((text, options) => {
     speechCalls.push({ text, options: options as unknown as Record<string, () => void> });
@@ -138,6 +175,71 @@ describe('speech', () => {
   it('can stop speaking', () => {
     stopSpeaking();
     expect(speechMock.stop).toHaveBeenCalled();
+  });
+});
+
+describe('Kokoro voice', () => {
+  it('stays off when the build or device has no Kokoro voice', async () => {
+    const store = kv();
+    await expect(initKokoro(store)).resolves.toBe(false);
+    expect(kokoro.loadKokoro).not.toHaveBeenCalled();
+    expect(usingKokoro()).toBe(false);
+  });
+  it('measures the speed once, saves the best of two runs, and turns on when fast', async () => {
+    kokoro.kokoroBundled.mockReturnValue(true);
+    kokoro.benchmarkKokoro.mockResolvedValueOnce(0.9).mockResolvedValueOnce(0.4);
+    const store = kv();
+    await expect(initKokoro(store)).resolves.toBe(true);
+    expect(kokoro.benchmarkKokoro).toHaveBeenCalledTimes(2);
+    expect(kokoro.benchmarkKokoro).toHaveBeenCalledWith('What is seven plus eight?', KOKORO_SPEAKER);
+    expect(store.values.get(SPEED_KEY)).toBe('0.4');
+    // Speech now goes through Kokoro with am_puck and resolves when it ends.
+    await speak('seven plus three');
+    expect(kokoro.speakKokoro).toHaveBeenCalledWith('seven plus three', KOKORO_SPEAKER, KOKORO_SPEED);
+    expect(kokoro.stopKokoro).toHaveBeenCalled();
+    expect(speechMock.speak).not.toHaveBeenCalled();
+    // A second start reads the saved speed instead of measuring again.
+    kokoro.benchmarkKokoro.mockClear();
+    await expect(initKokoro(store)).resolves.toBe(true);
+    expect(kokoro.benchmarkKokoro).not.toHaveBeenCalled();
+  });
+  it('keeps the tablet voice on a slow tablet', async () => {
+    kokoro.kokoroBundled.mockReturnValue(true);
+    await expect(initKokoro(kv({ [SPEED_KEY]: String(FAST_ENOUGH + 0.01) }))).resolves.toBe(false);
+    void speak('hello');
+    expect(kokoro.speakKokoro).not.toHaveBeenCalled();
+    expect(speechCalls[0]?.text).toBe('hello');
+  });
+  it('measures again when the saved speed is unreadable', async () => {
+    kokoro.kokoroBundled.mockReturnValue(true);
+    await expect(initKokoro(kv({ [SPEED_KEY]: 'abc' }))).resolves.toBe(true);
+    expect(kokoro.benchmarkKokoro).toHaveBeenCalledTimes(2);
+  });
+  it('stays off when the voice cannot load', async () => {
+    kokoro.kokoroBundled.mockReturnValue(true);
+    kokoro.loadKokoro.mockRejectedValueOnce(new Error('no model'));
+    await expect(initKokoro(kv())).resolves.toBe(false);
+  });
+  it('falls back to the tablet voice for good if Kokoro fails while speaking', async () => {
+    kokoro.kokoroBundled.mockReturnValue(true);
+    await initKokoro(kv({ [SPEED_KEY]: '0.2' }));
+    kokoro.speakKokoro.mockRejectedValueOnce(new Error('audio'));
+    const done = speak('hello');
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(speechCalls[0]?.text).toBe('hello');
+    speechCalls[0]?.options.onDone?.();
+    await expect(done).resolves.toBeUndefined();
+    expect(usingKokoro()).toBe(false);
+  });
+  it('stops Kokoro when speech is stopped or turned off', async () => {
+    kokoro.kokoroBundled.mockReturnValue(true);
+    await initKokoro(kv({ [SPEED_KEY]: '0.2' }));
+    stopSpeaking();
+    expect(kokoro.stopKokoro).toHaveBeenCalledTimes(1);
+    setSpeechEnabled(false);
+    expect(kokoro.stopKokoro).toHaveBeenCalledTimes(2);
+    setSpeechEnabled(true);
   });
 });
 

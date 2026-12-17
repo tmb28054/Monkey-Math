@@ -14,3 +14,8 @@ __pycache__/
 htmlcov/
 .idea/
 coverage/
+# The Kokoro module's Android code is source, unlike the generated app/android/.
+!app/modules/kokoro-voice/android/
+# Kokoro voice files fetched by scripts/fetch_voice.py (too big for git).
+app/modules/kokoro-voice/android/libs/
+app/modules/kokoro-voice/android/voice-assets/

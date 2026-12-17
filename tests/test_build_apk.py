@@ -88,6 +88,9 @@ def _fake_project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[Any]:
     monkeypatch.setattr(
         build_apk, "run", lambda cmd, cwd, env=None: calls.append((list(cmd), env))
     )
+    monkeypatch.setattr(
+        build_apk.fetch_voice, "install", lambda: calls.append((["fetch_voice"], None))
+    )
     return calls
 
 
@@ -98,10 +101,10 @@ def test_debug_build_runs_steps_in_order(
     (out,) = build_apk.build()
     assert out.name == "oban-learns-math.apk"
     assert out.read_bytes() == b"apk"
-    assert [c[0][0] for c in calls] == ["npm", "npx", "./gradlew"]
-    assert "--clean" in calls[1][0]
-    assert calls[2][0] == ["./gradlew", "assembleRelease"]
-    assert not calls[2][1]
+    assert [c[0][0] for c in calls] == ["npm", "fetch_voice", "npx", "./gradlew"]
+    assert "--clean" in calls[2][0]
+    assert calls[3][0] == ["./gradlew", "assembleRelease"]
+    assert not calls[3][1]
 
 
 def test_release_build_signs_and_makes_an_aab(
@@ -115,15 +118,28 @@ def test_release_build_signs_and_makes_an_aab(
     assert apk.name == "oban-learns-math-release.apk"
     assert aab.name == "oban-learns-math-release.aab"
     assert aab.read_bytes() == b"aab"
-    assert calls[2][0] == ["./gradlew", "assembleRelease", "bundleRelease"]
-    env = calls[2][1]
+    assert calls[3][0] == ["./gradlew", "assembleRelease", "bundleRelease"]
+    env = calls[3][1]
     assert env["MONKEYMATH_STORE_FILE"] == str(tmp_path / "k.jks")
     assert env["MONKEYMATH_KEY_PASSWORD"] == "secret"
     assert env["MONKEYMATH_VERSION_CODE"] == "42"
     # Prebuild needs the same variables, so the plugin runs with them set.
-    assert calls[1][1] == env
+    assert calls[2][1] == env
     # The password never appears on a command line.
     assert all("secret" not in " ".join(c[0]) for c in calls)
+
+
+def test_build_stops_when_the_voice_cannot_be_fetched(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _fake_project(tmp_path, monkeypatch)
+
+    def broken() -> None:
+        raise build_apk.fetch_voice.FetchError("checksum mismatch for model")
+
+    monkeypatch.setattr(build_apk.fetch_voice, "install", broken)
+    with pytest.raises(build_apk.BuildError, match="checksum mismatch"):
+        build_apk.build()
 
 
 def test_release_build_needs_the_upload_key(

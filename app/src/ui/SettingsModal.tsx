@@ -7,6 +7,10 @@ import { Profile } from '../store/store';
 import { Button } from './Button';
 import { colors, radius } from './theme';
 
+/** Required notice for the bundled open-source voice parts (see docs/third-party-notices.md). */
+export const LICENSE_NOTE =
+  'The reading voice uses Kokoro and sherpa-onnx (Apache License 2.0) and espeak-ng (GNU GPL 3.0). ' +
+  'Licences and source code: github.com/tmb28054/Oban-Learns-Math/blob/main/docs/third-party-notices.md';
 interface Props {
   visible: boolean;
   sfxOn: boolean;
@@ -103,6 +107,7 @@ export function SettingsModal({ visible, sfxOn, speechOn, onSfx, onSpeech, profi
               ) : null}
               {profiles.length > 0 ? <IntroChoices profiles={profiles} onIntroMode={onIntroMode} /> : null}
               <Text style={styles.body}>Progress is saved only on this tablet. Nothing is sent anywhere.</Text>
+              <Text style={styles.body}>{LICENSE_NOTE}</Text>
               <View style={styles.buttons}>
                 <Button label="Privacy" tone="yellow" onPress={() => setShowPolicy(true)} />
                 <Button label="Close" tone="green" onPress={close} />

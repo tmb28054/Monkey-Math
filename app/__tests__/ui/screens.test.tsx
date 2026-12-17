@@ -7,7 +7,7 @@ import { EFFECTIVE_DATE, PRIVACY_SECTIONS, PRIVACY_TITLE } from '../../src/priva
 import { LevelState, Profile } from '../../src/store/store';
 import { LevelMapScreen } from '../../src/ui/LevelMapScreen';
 import { ProfilesScreen } from '../../src/ui/ProfilesScreen';
-import { SettingsModal } from '../../src/ui/SettingsModal';
+import { LICENSE_NOTE, SettingsModal } from '../../src/ui/SettingsModal';
 import { colors } from '../../src/ui/theme';
 import { flatStyle } from './tree';
 import * as speech from '../../src/audio/speech';
@@ -209,6 +209,12 @@ describe('SettingsModal', () => {
     return handlers;
   }
 
+  it('shows the open-source licence notice for the voice', async () => {
+    await settings();
+    expect(screen.getByText(LICENSE_NOTE)).toBeTruthy();
+    expect(LICENSE_NOTE).toContain('GNU GPL 3.0');
+    expect(LICENSE_NOTE).toContain('docs/third-party-notices.md');
+  });
   it('has no story choices before any monkey is made', async () => {
     await settings();
     expect(screen.queryByText("Oban's story")).toBeNull();

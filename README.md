@@ -15,7 +15,7 @@ A math-practice app for Amazon Fire tablets that replaces flash cards. Monkeys l
 
 ```
 app/        Expo / React Native app (TypeScript) and its Jest tests
-scripts/    build_apk.py, release_key.py, make_icons.py, make_sounds.py (Python)
+scripts/    build_apk.py, fetch_voice.py, release_key.py, make_icons.py, make_sounds.py (Python)
 tests/      pytest tests for the scripts
 docs/       requirements, design, guides
 ```
@@ -35,6 +35,8 @@ python scripts/build_apk.py --install                    # debug build for sidel
 python scripts/build_apk.py --release                    # signed AAB + APK for the Amazon Appstore
 cd app && npx expo start                                 # develop with Expo Go
 ```
+
+The build downloads the Kokoro reading voice and its engine (about 180 MB, cached in `~/.cache/oban-learns-math`) with `scripts/fetch_voice.py`.
 
 See [docs/building.md](docs/building.md) for details and [docs/user-guide.md](docs/user-guide.md) for how children and grown-ups use it.
 
