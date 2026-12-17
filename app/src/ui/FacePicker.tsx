@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Monkey } from './art';
-import { Avatar, CHRISTMAS_AVATARS, MONKEY_AVATARS, isChristmasSeason } from './avatars';
+import { Avatar, MONKEY_AVATARS, activeHolidays } from './avatars';
 import { Button } from './Button';
 import { colors, radius } from './theme';
 interface PickerProps {
@@ -27,19 +27,19 @@ function Faces({ faces, selected, onSelect, size }: PickerProps & { faces: reado
     </View>
   );
 }
-/** Every monkey face to choose from. The Christmas faces show from 1 December to 6 January. */
+/** Every monkey face to choose from. Holiday faces show only around their holiday. */
 export function FacePicker({ selected, onSelect, size = 72 }: PickerProps) {
-  const christmas = isChristmasSeason(Date.now());
+  const holidays = activeHolidays(Date.now());
   return (
     <View style={styles.picker}>
       <Text style={styles.heading}>Monkeys</Text>
       <Faces faces={MONKEY_AVATARS} selected={selected} onSelect={onSelect} size={size} />
-      {christmas ? (
-        <>
-          <Text style={styles.heading}>Christmas</Text>
-          <Faces faces={CHRISTMAS_AVATARS} selected={selected} onSelect={onSelect} size={size} />
-        </>
-      ) : null}
+      {holidays.map((h) => (
+        <React.Fragment key={h.group}>
+          <Text style={styles.heading}>{h.title}</Text>
+          <Faces faces={h.faces} selected={selected} onSelect={onSelect} size={size} />
+        </React.Fragment>
+      ))}
     </View>
   );
 }

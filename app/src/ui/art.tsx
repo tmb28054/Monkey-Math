@@ -32,6 +32,59 @@ function Mouth({ mood }: { mood: Mood }) {
   }
 }
 
+/** A heart centred on (cx, cy), about 40 * scale wide. */
+function heart(cx: number, cy: number, scale: number): string {
+  const top = cy - 8 * scale;
+  const bottom = cy + 8 * scale;
+  const side = 20 * scale;
+  const lobe = cy - 18 * scale;
+  const dip = cy - 6 * scale;
+  return `M${cx} ${bottom} C${cx - side} ${dip}, ${cx - 14 * scale} ${lobe}, ${cx} ${top} C${cx + 14 * scale} ${lobe}, ${cx + side} ${dip}, ${cx} ${bottom} Z`;
+}
+/** A five point star centred on (cx, cy) with outer radius outer and inner radius inner. */
+function starShape(cx: number, cy: number, outer: number, inner: number): string {
+  const points: string[] = [];
+  for (let i = 0; i < 10; i += 1) {
+    const radius = i % 2 === 0 ? outer : inner;
+    const angle = (Math.PI / 5) * i - Math.PI / 2;
+    points.push(`${(cx + radius * Math.cos(angle)).toFixed(1)} ${(cy + radius * Math.sin(angle)).toFixed(1)}`);
+  }
+  return `M${points.join(' L')} Z`;
+}
+/** Short rays around a point, for a firework. */
+function Burst({ x, y, color }: { x: number; y: number; color: string }) {
+  return (
+    <G>
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+        <Line
+          key={deg}
+          x1={x}
+          y1={y - 4}
+          x2={x}
+          y2={y - 11}
+          stroke={color}
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          transform={`rotate(${deg} ${x} ${y})`}
+        />
+      ))}
+      <Circle cx={x} cy={y} r={2.5} fill={color} />
+    </G>
+  );
+}
+const FEATHERS: ReadonlyArray<readonly [number, string]> = [
+  [-60, '#92400E'],
+  [-30, '#DC2626'],
+  [0, '#F97316'],
+  [30, '#EAB308'],
+  [60, '#92400E'],
+];
+const LEAVES: ReadonlyArray<readonly [number, number, number, string]> = [
+  [28, 20, -40, '#EA580C'],
+  [50, 12, 0, '#DC2626'],
+  [72, 20, 40, '#EAB308'],
+];
+
 function Accessory({ kind }: { kind: Avatar['accessory'] }) {
   switch (kind) {
     case 'bow':
@@ -244,6 +297,189 @@ function Accessory({ kind }: { kind: Avatar['accessory'] }) {
           strokeWidth={1.5}
           strokeLinejoin="round"
         />
+      );
+    case 'skeleton':
+      return (
+        <G>
+          <Path d="M50 14 L46 22 L51 28" fill="none" stroke="#9CA3AF" strokeWidth={1.5} strokeLinecap="round" />
+          <Ellipse cx={38} cy={46} rx={9} ry={10} fill={colors.ink} />
+          <Ellipse cx={62} cy={46} rx={9} ry={10} fill={colors.ink} />
+          <Circle cx={38} cy={47} r={2} fill="#fff" />
+          <Circle cx={62} cy={47} r={2} fill="#fff" />
+          <Path d="M50 56 L45 64 L55 64 Z" fill={colors.ink} />
+          <Rect x={36} y={71} width={28} height={11} rx={3} fill="#fff" stroke={colors.ink} strokeWidth={2} />
+          <Path d="M43 71 L43 82 M50 71 L50 82 M57 71 L57 82 M36 76.5 L64 76.5" stroke={colors.ink} strokeWidth={1.5} />
+        </G>
+      );
+    case 'witchhat':
+      return (
+        <G>
+          <Path d="M32 26 Q44 14 50 0 Q56 14 68 26 Z" fill="#1F2937" />
+          <Ellipse cx={50} cy={26} rx={37} ry={6} fill="#111827" />
+          <Rect x={36} y={19} width={28} height={6} fill="#A855F7" />
+          <Rect x={46} y={18} width={8} height={8} rx={1.5} fill="none" stroke={colors.banana} strokeWidth={2} />
+        </G>
+      );
+    case 'pumpkin':
+      return (
+        <G>
+          <Rect x={47} y={0} width={6} height={7} rx={2} fill="#15803D" />
+          <Ellipse cx={50} cy={17} rx={19} ry={12} fill="#F97316" stroke="#C2410C" strokeWidth={2} />
+          <Path d="M50 6 Q42 17 50 28 M50 6 Q58 17 50 28" fill="none" stroke="#C2410C" strokeWidth={1.5} />
+          <Path d="M39 14 L44 14 L41.5 19 Z M56 14 L61 14 L58.5 19 Z" fill="#7C2D12" />
+          <Path d="M42 22 L46 24 L50 22 L54 24 L58 22" fill="none" stroke="#7C2D12" strokeWidth={1.5} strokeLinejoin="round" />
+        </G>
+      );
+    case 'bat':
+      return (
+        <G>
+          <Path d="M45 22 Q38 4 16 8 Q24 13 22 20 Q30 15 34 24 Q40 18 45 22 Z" fill="#374151" stroke="#111827" strokeWidth={1.5} strokeLinejoin="round" />
+          <Path d="M55 22 Q62 4 84 8 Q76 13 78 20 Q70 15 66 24 Q60 18 55 22 Z" fill="#374151" stroke="#111827" strokeWidth={1.5} strokeLinejoin="round" />
+          <Circle cx={50} cy={20} r={6} fill="#374151" stroke="#111827" strokeWidth={1.5} />
+          <Path d="M46 16 L47 11 L50 15 L53 11 L54 16" fill="#374151" stroke="#111827" strokeWidth={1.5} strokeLinejoin="round" />
+          <Circle cx={48} cy={20} r={1.2} fill="#FDE047" />
+          <Circle cx={52} cy={20} r={1.2} fill="#FDE047" />
+        </G>
+      );
+    case 'newyearhat':
+      return (
+        <G>
+          <Path d="M32 24 L50 1 L68 24 Z" fill="#FBBF24" stroke="#B45309" strokeWidth={2} strokeLinejoin="round" />
+          <Path d="M41 13 L59 13 M37 19 L63 19" stroke="#fff" strokeWidth={2.5} />
+          <Circle cx={50} cy={3} r={4} fill="#E5E7EB" stroke="#9CA3AF" strokeWidth={1.5} />
+          <Path d={starShape(82, 18, 7, 3)} fill="#FDE047" />
+        </G>
+      );
+    case 'tophat':
+      return (
+        <G>
+          <Rect x={33} y={4} width={34} height={22} rx={3} fill="#111827" />
+          <Ellipse cx={50} cy={26} rx={28} ry={5} fill="#111827" />
+          <Rect x={33} y={18} width={34} height={5} fill={colors.banana} />
+          <Path d={starShape(18, 15, 7, 3)} fill="#FDE047" />
+        </G>
+      );
+    case 'confetti':
+      return (
+        <G>
+          <Circle cx={24} cy={12} r={3} fill="#EF4444" />
+          <Circle cx={38} cy={6} r={2.5} fill="#3B82F6" />
+          <Circle cx={52} cy={12} r={3} fill="#FBBF24" />
+          <Circle cx={66} cy={5} r={2.5} fill="#22C55E" />
+          <Circle cx={78} cy={14} r={3} fill="#A855F7" />
+          <Rect x={30} y={15} width={7} height={3} fill="#EC4899" transform="rotate(-25 33 16)" />
+          <Rect x={58} y={20} width={7} height={3} fill="#3B82F6" transform="rotate(30 61 21)" />
+          <Path d="M10 40 Q16 30 20 36 Q26 44 30 32" fill="none" stroke="#EF4444" strokeWidth={2.5} strokeLinecap="round" />
+          <Path d="M90 40 Q84 30 80 36 Q74 44 70 32" fill="none" stroke="#22C55E" strokeWidth={2.5} strokeLinecap="round" />
+        </G>
+      );
+    case 'heartcrown':
+      return (
+        <G>
+          <Path d={heart(33, 15, 0.7)} fill="#EF4444" stroke="#B91C1C" strokeWidth={1.5} />
+          <Path d={heart(67, 15, 0.7)} fill="#EF4444" stroke="#B91C1C" strokeWidth={1.5} />
+          <Path d={heart(50, 11, 1)} fill="#F43F5E" stroke="#B91C1C" strokeWidth={1.5} />
+        </G>
+      );
+    case 'heartglasses':
+      return (
+        <G>
+          <Path d={heart(38, 46, 1.1)} fill="#EC4899" fillOpacity={0.75} stroke="#BE185D" strokeWidth={2} />
+          <Path d={heart(62, 46, 1.1)} fill="#EC4899" fillOpacity={0.75} stroke="#BE185D" strokeWidth={2} />
+          <Line x1={48} y1={44} x2={52} y2={44} stroke="#BE185D" strokeWidth={2.5} />
+        </G>
+      );
+    case 'heartcheeks':
+      return (
+        <G>
+          <Path d={heart(50, 16, 0.9)} fill="#EF4444" stroke="#B91C1C" strokeWidth={1.5} />
+          <Path d={heart(26, 62, 0.45)} fill="#F472B6" />
+          <Path d={heart(74, 62, 0.45)} fill="#F472B6" />
+        </G>
+      );
+    case 'bunnyears':
+      return (
+        <G>
+          <Ellipse cx={34} cy={14} rx={7} ry={15} fill="#fff" stroke="#D1D5DB" strokeWidth={1.5} transform="rotate(-12 34 28)" />
+          <Ellipse cx={34} cy={15} rx={3.5} ry={10} fill="#F9A8D4" transform="rotate(-12 34 28)" />
+          <Ellipse cx={66} cy={14} rx={7} ry={15} fill="#fff" stroke="#D1D5DB" strokeWidth={1.5} transform="rotate(12 66 28)" />
+          <Ellipse cx={66} cy={15} rx={3.5} ry={10} fill="#F9A8D4" transform="rotate(12 66 28)" />
+        </G>
+      );
+    case 'egg':
+      return (
+        <G>
+          <Ellipse cx={50} cy={15} rx={12} ry={15} fill="#FDE047" stroke="#CA8A04" strokeWidth={1.5} />
+          <Path d="M38.5 14 L44 18 L50 12 L56 18 L61.5 14" fill="none" stroke="#EC4899" strokeWidth={2.5} strokeLinejoin="round" />
+          <Circle cx={46} cy={7} r={1.8} fill="#3B82F6" />
+          <Circle cx={54} cy={7} r={1.8} fill="#3B82F6" />
+          <Circle cx={50} cy={24} r={2} fill="#22C55E" />
+        </G>
+      );
+    case 'chick':
+      return (
+        <G>
+          <Circle cx={50} cy={15} r={12} fill="#FDE047" stroke="#CA8A04" strokeWidth={1.5} />
+          <Path d="M50 3 Q46 -1 44 3 M50 3 Q54 -1 56 3" fill="none" stroke="#CA8A04" strokeWidth={1.5} strokeLinecap="round" />
+          <Circle cx={45} cy={13} r={1.8} fill={colors.ink} />
+          <Circle cx={55} cy={13} r={1.8} fill={colors.ink} />
+          <Path d="M47 17 L53 17 L50 22 Z" fill="#F97316" />
+        </G>
+      );
+    case 'stripedhat':
+      return (
+        <G>
+          <Rect x={34} y={3} width={32} height={22} fill="#fff" stroke="#E5E7EB" strokeWidth={1} />
+          <Rect x={34} y={3} width={6} height={22} fill="#DC2626" />
+          <Rect x={46} y={3} width={8} height={22} fill="#DC2626" />
+          <Rect x={60} y={3} width={6} height={22} fill="#DC2626" />
+          <Rect x={34} y={15} width={32} height={7} fill="#1D4ED8" />
+          <Path d={starShape(50, 18.5, 3, 1.3)} fill="#fff" />
+          <Ellipse cx={50} cy={25} rx={26} ry={5} fill="#1D4ED8" />
+        </G>
+      );
+    case 'starshades':
+      return (
+        <G>
+          <Path d={starShape(37, 46, 15, 7)} fill="#1D4ED8" stroke="#fff" strokeWidth={1.5} strokeLinejoin="round" />
+          <Path d={starShape(63, 46, 15, 7)} fill="#DC2626" stroke="#fff" strokeWidth={1.5} strokeLinejoin="round" />
+          <Line x1={47} y1={46} x2={53} y2={46} stroke={colors.ink} strokeWidth={2.5} />
+        </G>
+      );
+    case 'fireworks':
+      return (
+        <G>
+          <Burst x={20} y={16} color="#EF4444" />
+          <Burst x={80} y={16} color="#3B82F6" />
+          <Burst x={50} y={10} color="#FBBF24" />
+        </G>
+      );
+    case 'pilgrimhat':
+      return (
+        <G>
+          <Path d="M33 24 L36 3 L64 3 L67 24 Z" fill="#1F2937" />
+          <Rect x={43} y={15} width={14} height={9} rx={1.5} fill="none" stroke={colors.banana} strokeWidth={2.5} />
+          <Ellipse cx={50} cy={25} rx={28} ry={5} fill="#111827" />
+        </G>
+      );
+    case 'turkey':
+      return (
+        <G>
+          {FEATHERS.map(([deg, fill]) => (
+            <Ellipse key={deg} cx={50} cy={12} rx={5.5} ry={15} fill={fill} stroke="#451A03" strokeWidth={1} transform={`rotate(${deg} 50 28)`} />
+          ))}
+        </G>
+      );
+    case 'leaves':
+      return (
+        <G>
+          {LEAVES.map(([x, y, deg, fill]) => (
+            <G key={x} transform={`translate(${x} ${y}) rotate(${deg})`}>
+              <Path d="M0 8 Q-10 0 0 -12 Q10 0 0 8 Z" fill={fill} stroke="#7C2D12" strokeWidth={1.2} strokeLinejoin="round" />
+              <Path d="M0 8 L0 -8" stroke="#7C2D12" strokeWidth={1.2} />
+            </G>
+          ))}
+        </G>
       );
     default:
       return null;

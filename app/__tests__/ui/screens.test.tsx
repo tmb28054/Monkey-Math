@@ -165,11 +165,12 @@ describe('ProfilesScreen', () => {
     const on = (year: number, month: number, day: number) =>
       jest.spyOn(Date, 'now').mockReturnValue(new Date(year, month, day, 12).getTime());
     afterEach(() => jest.restoreAllMocks());
-    it('offers the 26 monkey faces all year round', async () => {
+    it('offers the 27 monkey faces all year round', async () => {
       on(2026, 5, 15);
       await profilesScreen([]);
       expect(screen.getByText('Monkeys')).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Wizard monkey' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Skeleton monkey' })).toBeTruthy();
       expect(screen.queryByText('Christmas')).toBeNull();
       expect(screen.queryByRole('button', { name: 'Santa hat monkey' })).toBeNull();
     });
@@ -185,6 +186,19 @@ describe('ProfilesScreen', () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Gingerbread monkey' }));
       await fireEvent.press(screen.getByRole('button', { name: "Let's go!" }));
       expect(h.onCreate).toHaveBeenCalledWith('Kiki', 'xmas-7');
+    });
+    it.each([
+      ['Halloween', 2026, 9, 31, 'Witch monkey'],
+      ['New Year', 2027, 0, 1, 'Top hat monkey'],
+      ["Valentine's Day", 2027, 1, 14, 'Love monkey'],
+      ['Easter', 2026, 3, 5, 'Chick monkey'],
+      ['4th of July', 2026, 6, 4, 'Fireworks monkey'],
+      ['Thanksgiving', 2026, 10, 26, 'Turkey monkey'],
+    ])('adds the %s faces on their holiday', async (title, y, m, d, face) => {
+      on(y, m, d);
+      await profilesScreen([]);
+      expect(screen.getByText(title)).toBeTruthy();
+      expect(screen.getByRole('button', { name: face })).toBeTruthy();
     });
     it.each([
       [2026, 10, 30],
